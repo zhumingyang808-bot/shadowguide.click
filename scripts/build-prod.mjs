@@ -8,9 +8,10 @@ const env = {
   ASTRO_TELEMETRY_DISABLED: '1',
 };
 
+const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 console.log('Building production candidate (dist-prod/) with PUBLIC_INDEXABLE=true...');
-execSync('npx.cmd astro build', { stdio: 'inherit', env });
-execSync('npx.cmd pagefind --site dist-prod', { stdio: 'inherit', env });
+execSync(`${npx} astro build`, { stdio: 'inherit', env });
+execSync(`${npx} pagefind --site dist-prod`, { stdio: 'inherit', env });
 
 const required = ['index.html', 'robots.txt', 'sitemap-index.xml', 'sitemap-0.xml', 'rss.xml', '404.html'];
 for (const file of required) {
