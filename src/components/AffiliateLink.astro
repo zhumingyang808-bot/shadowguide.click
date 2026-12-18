@@ -1,0 +1,28 @@
+---
+import { getAffiliateEntry } from '../data/affiliate';
+
+export interface Props {
+  brandId: string;
+  label?: string;
+  class?: string;
+  ariaLabel?: string;
+}
+
+const { brandId, label = '前往官网', class: className = 'btn btn-primary', ariaLabel } = Astro.props;
+const entry = getAffiliateEntry(brandId);
+---
+
+{
+  entry ? (
+    <a
+      href={entry.url}
+      target="_blank"
+      rel="sponsored nofollow noopener noreferrer"
+      class={className}
+      data-affiliate-brand={entry.brandId}
+      aria-label={ariaLabel ?? `${label}（${entry.brandName}，新标签页打开）`}
+    >
+      <slot>{label}</slot>
+    </a>
+  ) : null
+}

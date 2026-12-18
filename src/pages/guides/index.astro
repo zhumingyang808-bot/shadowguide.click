@@ -1,0 +1,50 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const articles = await getCollection('articles');
+const beginnerArticles = articles.filter((a) => [1, 5, 6, 21, 22, 37, 43, 47].includes(a.data.order)).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="新手入门指南｜第一次购买机场订阅与客户端配置路径 - 影梯指南"
+  description="面向零基础用户的系统入门路线：从理解梯子与客户端区别、估算流量预算，到导入订阅链接与常见故障排查。"
+  canonicalPath="/guides/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>新手入门指南</span>
+      </nav>
+      <h1>新手入门与配置路线图</h1>
+      <p class="page-lead">如果你是第一次购买或使用代理订阅服务，建议按以下顺序阅读核心指南，避免直接购买不适合自己的高价或长周期套餐。</p>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom: 56px;">
+    <div class="guide-steps">
+      {
+        beginnerArticles.map((art, idx) => (
+          <a href={`/articles/${art.slug}/`} class="guide-step">
+            <span class="gs-step tabular-nums">STEP 0{idx + 1}</span>
+            <h2>{art.data.title}</h2>
+            <p>{art.data.description}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 36px 0 24px; }
+  .page-hero h1 { margin: 0 0 10px; }
+  .page-lead { margin: 0; color: var(--text-secondary); max-width: 780px; }
+  .guide-steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .guide-step { padding: 20px; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--text-primary); }
+  .guide-step:hover { border-color: var(--accent-aurora); }
+  .gs-step { font-size: 12px; font-weight: 700; color: var(--accent-aurora); }
+  .guide-step h2 { margin: 8px 0; font-size: 18px; }
+  .guide-step p { margin: 0; color: var(--text-secondary); font-size: 13.5px; }
+  @media (max-width: 720px) { .guide-steps { grid-template-columns: 1fr; } }
+</style>

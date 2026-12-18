@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import { BRANDS } from '../../data/brands';
+import { PLANS } from '../../data/plans';
+import { formatCurrency, formatUnitCost } from '../../lib/pricing';
+---
+
+<BaseLayout
+  title="机场套餐价格数据库｜42档月付、年付及一次性费用对照 - 影梯指南"
+  description="统一计费口径对比 30 家品牌共 42 档套餐，明确区分月付价格、年付月均折算、一次性总价及每GB成本。"
+  canonicalPath="/prices/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>套餐价格数据库</span>
+      </nav>
+      <h1>机场套餐价格数据库（42 档全量对照）</h1>
+      <p class="page-lead">
+        所有价格均通过统一计费模块核算：月付按月度流量计算单价，年付按 12 个刷新周期估算全年累计流量，未知流量套餐不参与单价排序。
+      </p>
+      <div class="subnav-pills">
+        <a href="/prices/" class="btn btn-primary">全部套餐 ({PLANS.length})</a>
+        <a href="/prices/monthly/" class="btn btn-secondary">月付套餐 ({PLANS.filter((p) => p.cycle === 'monthly').length})</a>
+        <a href="/prices/annual/" class="btn btn-secondary">年付套餐 ({PLANS.filter((p) => p.cycle === 'annual').length})</a>
+        <a href="/prices/one-time/" class="btn btn-secondary">一次性流量 ({PLANS.filter((p) => p.cycle === 'one-time').length})</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom: 56px;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>品牌</th>
+            <th>套餐名称</th>
+            <th>周期</th>
+            <th>原价</th>
+            <th>折后参考</th>
+            <th>流量额度</th>
+            <th>每GB成本</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            PLANS.map((p) => {
+              const b = BRANDS.find((br) => br.id === p.brandId)!;
+              return (
+                <tr>
+                  <td><a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a></td>
+                  <td>{p.name}</td>
+                  <td>{p.cycle === 'monthly' ? '月付' : p.cycle === 'annual' ? '年付' : p.cycle === 'one-time' ? '一次性' : '待确认'}</td>
+                  <td class="tabular-nums">{formatCurrency(p.price, p.price % 1 === 0 ? 0 : 2)}</td>
+                  <td class="tabular-nums">{p.metrics.discountedPrice ? formatCurrency(p.metrics.discountedPrice, 2) : '—'}</td>
+                  <td class="tabular-nums">{p.trafficGb ? `${p.trafficGb} GB${p.cycle === 'annual' ? '/月' : ''}` : '暂未公布'}</td>
+                  <td class="tabular-nums">{formatUnitCost(p.metrics.discountedCostPerGb ?? p.metrics.costPerGb)}</td>
+                  <td><AffiliateLink brandId={b.id} label="官网" class="btn btn-secondary btn-sm" /></td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 36px 0 24px; }
+  .page-hero h1 { margin: 0 0 10px; font-size: clamp(24px, 3vw, 34px); }
+  .page-lead { margin: 0 0 18px; color: var(--text-secondary); max-width: 800px; }
+  .subnav-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-sm { min-height: 34px; padding: 4px 12px; font-size: 13px; }
+</style>

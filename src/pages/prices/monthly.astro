@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import { BRANDS } from '../../data/brands';
+import { getPlansByCycle } from '../../data/plans';
+import { formatCurrency, formatUnitCost } from '../../lib/pricing';
+
+const monthly = getPlansByCycle('monthly');
+---
+
+<BaseLayout
+  title="月付机场套餐汇总｜按月计费门槛与每GB单价对比 - 影梯指南"
+  description="汇总全库月付网络套餐，涵盖 15 元至 130 元各档位月付方案与每GB流量成本。"
+  canonicalPath="/prices/monthly/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><a href="/prices/">套餐价格</a><span>/</span><span>月付套餐</span>
+      </nav>
+      <h1>月付套餐价格汇总（{monthly.length} 档）</h1>
+      <p class="page-lead">按月续费适合短期使用或先行验证线路质量的用户。以下列出全库明确标明月付价格的方案。</p>
+    </div>
+  </section>
+  <section class="container" style="padding-bottom: 56px;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>品牌</th><th>套餐</th><th>月付原价</th><th>折后参考</th><th>月度流量</th><th>每GB成本</th><th>入口</th></tr>
+        </thead>
+        <tbody>
+          {
+            monthly.map((p) => {
+              const b = BRANDS.find((br) => br.id === p.brandId)!;
+              return (
+                <tr>
+                  <td><a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a></td>
+                  <td>{p.name}</td>
+                  <td class="tabular-nums">{formatCurrency(p.price, p.price % 1 === 0 ? 0 : 2)}/月</td>
+                  <td class="tabular-nums">{p.metrics.discountedPrice ? formatCurrency(p.metrics.discountedPrice, 2) : '—'}</td>
+                  <td class="tabular-nums">{p.trafficGb ? `${p.trafficGb} GB` : '暂未公布'}</td>
+                  <td class="tabular-nums">{formatUnitCost(p.metrics.discountedCostPerGb ?? p.metrics.costPerGb)}</td>
+                  <td><AffiliateLink brandId={b.id} label="官网" class="btn btn-secondary" /></td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 36px 0 24px; }
+  .page-hero h1 { margin: 0 0 10px; }
+  .page-lead { margin: 0; color: var(--text-secondary); }
+</style>

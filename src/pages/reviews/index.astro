@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import { BRANDS } from '../../data/brands';
+
+const articles = await getCollection('articles');
+const reviews = articles.filter((a) => a.data.group === 'B').sort((a, b) => a.data.order - b.data.order);
+const topSix = BRANDS.filter((b) => b.isTopSix);
+---
+
+<BaseLayout
+  title="重点品牌深度评测｜快狸、极连云、光年梯、大佬云、光速云、暮光加速 - 影梯指南"
+  description="六大重点品牌独立深度分析，逐家拆解套餐结构、优惠折扣口径、线路特征、适用人群与购买限制。"
+  canonicalPath="/reviews/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>品牌评测</span>
+      </nav>
+      <h1>六大重点品牌深度评测</h1>
+      <p class="page-lead">围绕真实公开套餐、计费周期、优惠码适用范围与使用门槛展开独立分析，不以虚构评分替代实际判断。</p>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom: 56px; display: grid; gap: 16px;">
+    {
+      topSix.map((brand, idx) => {
+        const art = reviews[idx];
+        return (
+          <article class="review-row">
+            <div class="rv-info">
+              <span class="badge badge-aurora tabular-nums">0{brand.rank}</span>
+              <h2>{art ? <a href={`/articles/${art.slug}/`}>{art.data.title}</a> : `${brand.name} 深度分析`}</h2>
+              <p>{art ? art.data.description : brand.tagline}</p>
+            </div>
+            <div class="rv-actions">
+              {art && <a href={`/articles/${art.slug}/`} class="btn btn-primary">阅读评测</a>}
+              <a href={`/brands/${brand.slug}/`} class="btn btn-secondary">品牌档案</a>
+              <AffiliateLink brandId={brand.id} label="官网" class="btn btn-amber" />
+            </div>
+          </article>
+        );
+      })
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 36px 0 24px; }
+  .page-hero h1 { margin: 0 0 10px; }
+  .page-lead { margin: 0; color: var(--text-secondary); }
+  .review-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding: 20px; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: 10px; }
+  .rv-info { max-width: 700px; }
+  .rv-info h2 { margin: 8px 0 6px; font-size: 20px; }
+  .rv-info p { margin: 0; color: var(--text-secondary); font-size: 14px; }
+  .rv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>

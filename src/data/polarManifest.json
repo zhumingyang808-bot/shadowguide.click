@@ -1,0 +1,120 @@
+{
+  "polar-hero-desktop": {
+    "available": true,
+    "sourceWidth": 1344,
+    "sourceHeight": 756,
+    "variants": [
+      {
+        "width": 1200,
+        "height": 400,
+        "webp": "/images/polar/polar-hero-desktop-1200.webp",
+        "avif": "/images/polar/polar-hero-desktop-1200.avif"
+      },
+      {
+        "width": 1344,
+        "height": 448,
+        "webp": "/images/polar/polar-hero-desktop-1344.webp",
+        "avif": "/images/polar/polar-hero-desktop-1344.avif"
+      }
+    ]
+  },
+  "polar-hero-mobile": {
+    "available": true,
+    "sourceWidth": 864,
+    "sourceHeight": 1152,
+    "variants": [
+      {
+        "width": 640,
+        "height": 800,
+        "webp": "/images/polar/polar-hero-mobile-640.webp",
+        "avif": "/images/polar/polar-hero-mobile-640.avif"
+      },
+      {
+        "width": 864,
+        "height": 1080,
+        "webp": "/images/polar/polar-hero-mobile-864.webp",
+        "avif": "/images/polar/polar-hero-mobile-864.avif"
+      }
+    ]
+  },
+  "polar-fox": {
+    "available": true,
+    "sourceWidth": 1152,
+    "sourceHeight": 864,
+    "variants": [
+      {
+        "width": 640,
+        "height": 480,
+        "webp": "/images/polar/polar-fox-640.webp",
+        "avif": "/images/polar/polar-fox-640.avif"
+      },
+      {
+        "width": 1024,
+        "height": 768,
+        "webp": "/images/polar/polar-fox-1024.webp",
+        "avif": "/images/polar/polar-fox-1024.avif"
+      }
+    ]
+  },
+  "polar-observatory": {
+    "available": true,
+    "sourceWidth": 1344,
+    "sourceHeight": 756,
+    "variants": [
+      {
+        "width": 640,
+        "height": 360,
+        "webp": "/images/polar/polar-observatory-640.webp",
+        "avif": "/images/polar/polar-observatory-640.avif"
+      },
+      {
+        "width": 1200,
+        "height": 675,
+        "webp": "/images/polar/polar-observatory-1200.webp",
+        "avif": "/images/polar/polar-observatory-1200.avif"
+      }
+    ]
+  },
+  "polar-laboratory": {
+    "available": false,
+    "reason": "original-missing"
+  },
+  "polar-library": {
+    "available": true,
+    "sourceWidth": 1344,
+    "sourceHeight": 756,
+    "variants": [
+      {
+        "width": 640,
+        "height": 360,
+        "webp": "/images/polar/polar-library-640.webp",
+        "avif": "/images/polar/polar-library-640.avif"
+      },
+      {
+        "width": 1200,
+        "height": 675,
+        "webp": "/images/polar/polar-library-1200.webp",
+        "avif": "/images/polar/polar-library-1200.avif"
+      }
+    ]
+  },
+  "polar-footer": {
+    "available": true,
+    "sourceWidth": 1344,
+    "sourceHeight": 756,
+    "variants": [
+      {
+        "width": 1200,
+        "height": 400,
+        "webp": "/images/polar/polar-footer-1200.webp",
+        "avif": "/images/polar/polar-footer-1200.avif"
+      },
+      {
+        "width": 1344,
+        "height": 448,
+        "webp": "/images/polar/polar-footer-1344.webp",
+        "avif": "/images/polar/polar-footer-1344.avif"
+      }
+    ]
+  }
+}

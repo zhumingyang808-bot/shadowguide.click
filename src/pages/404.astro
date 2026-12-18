@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到 (404) - 影梯指南"
+  description="你访问的页面不存在或已移动，请返回影梯指南首页或使用全站搜索查找所需内容。"
+  canonicalPath="/404.html"
+  noindex={true}
+>
+  <section class="container err-box">
+    <span class="badge badge-amber">HTTP 404</span>
+    <h1>航线偏离：未找到该页面</h1>
+    <p>你访问的地址可能已变更或输入有误。你可以返回首页、使用全站搜索，或直接进入核心栏目。</p>
+    <div class="err-actions">
+      <a href="/" class="btn btn-primary">返回首页</a>
+      <a href="/search/" class="btn btn-secondary">全站搜索</a>
+      <a href="/ranking/" class="btn btn-secondary">机场排行榜</a>
+      <a href="/knowledge/" class="btn btn-secondary">知识库</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .err-box {
+    max-width: 680px;
+    padding: 80px 20px;
+    text-align: center;
+  }
+  .err-box h1 {
+    margin: 14px 0 12px;
+    font-size: clamp(24px, 3vw, 34px);
+  }
+  .err-box p {
+    color: var(--text-secondary);
+    margin: 0 0 24px;
+  }
+  .err-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+</style>

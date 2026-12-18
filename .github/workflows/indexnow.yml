@@ -1,0 +1,25 @@
+name: Bing IndexNow Auto Submit
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  submit-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Wait for Cloudflare Pages deployment & submit to IndexNow
+        run: |
+          sleep 60
+          node scripts/submit-indexnow.mjs
+        continue-on-error: true

@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import { BRANDS } from '../../data/brands';
+import { PLANS } from '../../data/plans';
+import { formatCurrency, formatUnitCost } from '../../lib/pricing';
+
+const under20 = PLANS.filter((p) => p.cycle === 'monthly' && p.price <= 20);
+const mid20to30 = PLANS.filter((p) => p.cycle === 'monthly' && p.price > 20 && p.price <= 30);
+const over30 = PLANS.filter((p) => p.cycle === 'monthly' && p.price > 30);
+---
+
+<BaseLayout
+  title="按预算选择机场套餐｜15元、20元、30元月付档位对照 - 影梯指南"
+  description="按月付预算 20 元以内、21–30 元主力与 30 元以上大流量分档汇总，快速找到对应预算区间内的真实可选套餐。"
+  canonicalPath="/budget/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>按预算选择</span>
+      </nav>
+      <h1>按月度预算选择机场套餐</h1>
+      <p class="page-lead">根据每月固定预算划分档位，对比同价位段的流量配额与每 GB 成本。需要更精细筛选可使用 <a href="/tools/budget-filter/">多品牌预算筛选器</a>。</p>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom: 56px; display: grid; gap: 36px;">
+    <div id="under-20">
+      <h2>20 元及以内入门月付（{under20.length} 档）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>品牌</th><th>套餐</th><th>月付原价</th><th>流量</th><th>每GB成本</th><th>入口</th></tr></thead>
+          <tbody>
+            {under20.map((p) => {
+              const b = BRANDS.find((br) => br.id === p.brandId)!;
+              return (
+                <tr>
+                  <td><a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a></td>
+                  <td>{p.name}</td>
+                  <td class="tabular-nums">{formatCurrency(p.price, p.price % 1 === 0 ? 0 : 2)}/月</td>
+                  <td class="tabular-nums">{p.trafficGb ? `${p.trafficGb} GB` : '暂未公布'}</td>
+                  <td class="tabular-nums">{formatUnitCost(p.metrics.costPerGb)}</td>
+                  <td><AffiliateLink brandId={b.id} label="官网" class="btn btn-secondary" /></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="21-to-30">
+      <h2>21–30 元主力月付（{mid20to30.length} 档）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>品牌</th><th>套餐</th><th>月付原价</th><th>折后参考</th><th>流量</th><th>每GB成本</th><th>入口</th></tr></thead>
+          <tbody>
+            {mid20to30.map((p) => {
+              const b = BRANDS.find((br) => br.id === p.brandId)!;
+              return (
+                <tr>
+                  <td><a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a></td>
+                  <td>{p.name}</td>
+                  <td class="tabular-nums">{formatCurrency(p.price, p.price % 1 === 0 ? 0 : 2)}/月</td>
+                  <td class="tabular-nums">{p.metrics.discountedPrice ? formatCurrency(p.metrics.discountedPrice, 2) : '—'}</td>
+                  <td class="tabular-nums">{p.trafficGb ? `${p.trafficGb} GB` : '暂未公布'}</td>
+                  <td class="tabular-nums">{formatUnitCost(p.metrics.discountedCostPerGb ?? p.metrics.costPerGb)}</td>
+                  <td><AffiliateLink brandId={b.id} label="官网" class="btn btn-secondary" /></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="over-30">
+      <h2>30 元以上大容量月付（{over30.length} 档）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>品牌</th><th>套餐</th><th>月付原价</th><th>折后参考</th><th>流量</th><th>每GB成本</th><th>入口</th></tr></thead>
+          <tbody>
+            {over30.map((p) => {
+              const b = BRANDS.find((br) => br.id === p.brandId)!;
+              return (
+                <tr>
+                  <td><a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a></td>
+                  <td>{p.name}</td>
+                  <td class="tabular-nums">{formatCurrency(p.price, p.price % 1 === 0 ? 0 : 2)}/月</td>
+                  <td class="tabular-nums">{p.metrics.discountedPrice ? formatCurrency(p.metrics.discountedPrice, 2) : '—'}</td>
+                  <td class="tabular-nums">{p.trafficGb ? `${p.trafficGb} GB` : '暂未公布'}</td>
+                  <td class="tabular-nums">{formatUnitCost(p.metrics.discountedCostPerGb ?? p.metrics.costPerGb)}</td>
+                  <td><AffiliateLink brandId={b.id} label="官网" class="btn btn-secondary" /></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 36px 0 24px; }
+  .page-hero h1 { margin: 0 0 10px; }
+  .page-lead { margin: 0; color: var(--text-secondary); }
+</style>

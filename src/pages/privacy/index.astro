@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="隐私政策｜本地存储与访问日志说明 - 影梯指南"
+  description="影梯指南隐私政策：说明静态站点特性、浏览器本地收藏存储及外部链接访问提示。"
+  canonicalPath="/privacy/"
+>
+  <article class="container policy-doc">
+    <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>隐私政策</span></nav>
+    <h1>隐私政策</h1>
+    <p>影梯指南为静态生成的信息指南网站，不提供用户注册、登录或付费交易功能，也不会主动收集您的姓名、手机号或订阅密钥。</p>
+    <h2>本地存储</h2>
+    <p>“我的收藏”功能仅使用浏览器本地存储（<code>localStorage</code>）保存您勾选的品牌 ID，数据完全保留在您的设备中，可随时清空。</p>
+    <h2>外部链接</h2>
+    <p>当您点击前往第三方服务商官网时，将离开影梯指南并受目标网站的隐私政策约束。</p>
+  </article>
+</BaseLayout>
+
+<style>
+  .policy-doc { max-width: 820px; padding: 36px 20px 56px; line-height: 1.8; }
+  .policy-doc h1 { margin: 0 0 16px; }
+  .policy-doc h2 { margin: 24px 0 8px; font-size: 20px; }
+  .policy-doc p { color: var(--text-secondary); }
+</style>

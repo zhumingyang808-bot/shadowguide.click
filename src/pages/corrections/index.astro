@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="信息纠错机制｜套餐变更、优惠过期与链接异常反馈说明 - 影梯指南"
+  description="了解影梯指南如何核对与修正过期的套餐价格、下架方案及优惠码条件。"
+  canonicalPath="/corrections/"
+>
+  <article class="container policy-doc">
+    <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>信息纠错</span></nav>
+    <h1>信息纠错与核对机制</h1>
+    <p>网络服务商的套餐定价、流量配额与优惠活动会随时间调整。影梯指南采用单一数据源统一维护全站价格与链接信息：</p>
+    <ul>
+      <li>已下架或确认停止提供的套餐（例如快狸已下架的 15 元月狸套餐）将从有效推荐数据库中移除，避免误导读者。</li>
+      <li>同一品牌在不同渠道出现的优惠码大小写或计费周期冲突，会在品牌档案与优惠码页面中如实注明“以结算页面为准”。</li>
+      <li>所有实质性修正均会同步记录在 <a href="/updates/">更新记录</a> 页面中，并仅对发生真实变更的页面更新日期。</li>
+    </ul>
+  </article>
+</BaseLayout>
+
+<style>
+  .policy-doc { max-width: 820px; padding: 36px 20px 56px; line-height: 1.8; }
+  .policy-doc h1 { margin: 0 0 16px; }
+  .policy-doc p, .policy-doc li { color: var(--text-secondary); }
+</style>

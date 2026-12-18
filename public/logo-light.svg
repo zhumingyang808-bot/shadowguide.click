@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" fill="none">
+  <circle cx="28" cy="28" r="22" stroke="#0B1422" stroke-width="2"/>
+  <path d="M14 37 L23 21 L28 28 L35 16 L42 37 Z" fill="#E6EEF5" stroke="#0D7A65" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M23 32 L32 32 M25 28 L34 28 M29 24 L36 24" stroke="#0D7A65" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M12 19 C20 11, 35 11, 45 18" stroke="#0D7A65" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M35 9 L36 12 L39 13 L36 14 L35 17 L34 14 L31 13 L34 12 Z" fill="#B57B20"/>
+  <text x="60" y="34" fill="#0B1422" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="700" letter-spacing="1">影梯指南</text>
+</svg>

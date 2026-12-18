@@ -1,0 +1,524 @@
+---
+export interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = '/' } = Astro.props;
+
+const navItems = [
+  { label: '首页', href: '/' },
+  {
+    label: '梯子推荐',
+    href: '/recommend/',
+    children: [
+      { label: '核心推荐指南', href: '/recommend/', desc: '按使用场景与预算快速筛选' },
+      { label: '按预算选择', href: '/budget/', desc: '15元/20元/30元/50元月付对照' },
+      { label: '优惠码汇总', href: '/coupons/', desc: '核实折扣码与适用范围' },
+    ],
+  },
+  { label: '机场排行榜', href: '/ranking/' },
+  {
+    label: '品牌评测',
+    href: '/reviews/',
+    children: [
+      { label: '重点品牌深评', href: '/reviews/', desc: '六大主推服务商独立分析' },
+      { label: '30家品牌档案库', href: '/brands/', desc: '完整参数、协议与线路归档' },
+      { label: '品牌横向比较', href: '/comparisons/', desc: '同价位与同类型服务对比' },
+    ],
+  },
+  {
+    label: '套餐价格',
+    href: '/prices/',
+    children: [
+      { label: '全量价格数据库', href: '/prices/', desc: '42档套餐统一口径计算' },
+      { label: '月付套餐专栏', href: '/prices/monthly/', desc: '按月刷新灵活订阅' },
+      { label: '年付套餐专栏', href: '/prices/annual/', desc: '年付实付额与月均折算' },
+      { label: '一次性不限时', href: '/prices/one-time/', desc: '按需消耗备用流量包' },
+    ],
+  },
+  { label: '客户端教程', href: '/clients/' },
+  {
+    label: '网络百科',
+    href: '/knowledge/',
+    children: [
+      { label: '知识库文章', href: '/knowledge/', desc: '48篇原创选购与排障长文' },
+      { label: '新手入门指南', href: '/guides/', desc: '零基础购买与配置路径' },
+      { label: '30个术语词典', href: '/dictionary/', desc: 'IPLC/IEPL/VLESS/TUN 词条' },
+    ],
+  },
+  { label: '实用工具', href: '/tools/' },
+];
+---
+
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a href="/" class="brand-link" aria-label="影梯指南首页">
+      <img src="/logo-mark.svg" alt="影梯指南标志" width="34" height="34" />
+      <span class="brand-text">影梯指南</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="主导航">
+      <ul class="nav-list">
+        {
+          navItems.map((item) => {
+            const isActive = currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href));
+            return (
+              <li class={`nav-item ${item.children ? 'has-dropdown' : ''}`}>
+                <a href={item.href} class={`nav-link ${isActive ? 'is-active' : ''}`}>
+                  {item.label}
+                </a>
+                {item.children && (
+                  <button
+                    type="button"
+                    class="dropdown-toggle"
+                    aria-label={`展开${item.label}子菜单`}
+                    aria-expanded="false"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                )}
+                {item.children && (
+                  <div class="dropdown-panel" role="menu">
+                    {item.children.map((sub) => (
+                      <a href={sub.href} class="dropdown-item" role="menuitem">
+                        <span class="dropdown-title">{sub.label}</span>
+                        <span class="dropdown-desc">{sub.desc}</span>
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a href="/search/" class="action-btn" aria-label="全站搜索">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20L16.5 16.5" stroke-linecap="round" />
+        </svg>
+        <span class="action-label">搜索</span>
+      </a>
+      <a href="/favorites/" class="action-btn" aria-label="我的收藏">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M12 3L14.8 8.7L21 9.6L16.5 14L17.6 20.2L12 17.2L6.4 20.2L7.5 14L3 9.6L9.2 8.7L12 3Z" stroke-linejoin="round" />
+        </svg>
+        <span class="action-label">收藏</span>
+      </a>
+      <a href="/compare/" class="action-btn action-compare" aria-label="品牌对比">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M9 5H5V19H9M19 5H15V19H19M12 3V21" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="action-label">对比</span>
+      </a>
+
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        id="mobile-menu-open"
+        aria-label="打开导航菜单"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 7H20M4 12H20M4 17H20" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-drawer" id="mobile-drawer" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="移动端导航菜单">
+  <div class="drawer-backdrop" id="mobile-drawer-backdrop"></div>
+  <div class="drawer-panel">
+    <div class="drawer-header">
+      <span class="drawer-brand">影梯指南 · 导航</span>
+      <button type="button" class="drawer-close" id="mobile-menu-close" aria-label="关闭导航菜单">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M6 6L18 18M18 6L6 18" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <nav class="drawer-nav" aria-label="移动主导航">
+      {
+        navItems.map((item) => (
+          <div class="drawer-group">
+            <a href={item.href} class="drawer-link">{item.label}</a>
+            {item.children && (
+              <div class="drawer-sub">
+                {item.children.map((sub) => (
+                  <a href={sub.href} class="drawer-sublink">{sub.label}</a>
+                ))}
+              </div>
+            )}
+          </div>
+        ))
+      }
+      <div class="drawer-group drawer-tools">
+        <a href="/search/" class="drawer-link">全站搜索</a>
+        <a href="/favorites/" class="drawer-link">我的收藏</a>
+        <a href="/compare/" class="drawer-link">品牌对比</a>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    height: var(--header-height);
+    background: rgba(7, 13, 22, 0.72);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-subtle);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .site-header.is-scrolled {
+    background: rgba(7, 13, 22, 0.96);
+    border-bottom-color: var(--border-strong);
+  }
+
+  .header-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-primary);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .brand-link:hover {
+    color: var(--accent-aurora);
+  }
+
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+  }
+
+  .nav-list {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 4px;
+  }
+
+  .nav-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 10px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .nav-link:hover,
+  .nav-link.is-active {
+    color: var(--accent-aurora);
+    background: rgba(80, 227, 194, 0.08);
+  }
+
+  .dropdown-toggle {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    padding: 6px 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    margin-left: -4px;
+  }
+
+  .dropdown-toggle:hover {
+    color: var(--accent-aurora);
+  }
+
+  .dropdown-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 240px;
+    background: #0B1422;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 8px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 80;
+  }
+
+  .nav-item::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 10px;
+  }
+
+  .nav-item:hover .dropdown-panel,
+  .nav-item:focus-within .dropdown-panel,
+  .nav-item.is-open .dropdown-panel {
+    display: flex;
+  }
+
+  .dropdown-item {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 10px;
+    border-radius: 6px;
+  }
+
+  .dropdown-item:hover {
+    background: var(--surface-2);
+  }
+
+  .dropdown-title {
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .dropdown-desc {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-top: 2px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 13px;
+    background: rgba(16, 30, 45, 0.65);
+  }
+
+  .action-btn:hover {
+    border-color: var(--accent-aurora);
+    color: var(--accent-aurora);
+  }
+
+  .mobile-menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  @media (max-width: 1120px) {
+    .action-label {
+      display: none;
+    }
+    .nav-link {
+      padding: 8px 7px;
+      font-size: 13.5px;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .desktop-nav {
+      display: none;
+    }
+    .action-compare {
+      display: none;
+    }
+    .mobile-menu-btn {
+      display: inline-flex;
+    }
+  }
+
+  .mobile-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+  }
+
+  .drawer-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 8, 14, 0.78);
+  }
+
+  .drawer-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(86vw, 340px);
+    background: #0B1422;
+    border-left: 1px solid var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 16px 20px 32px;
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .drawer-brand {
+    font-weight: 700;
+    color: var(--accent-aurora);
+  }
+
+  .drawer-close {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .drawer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .drawer-group {
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 10px;
+  }
+
+  .drawer-link {
+    display: block;
+    padding: 8px 4px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .drawer-sub {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-left: 12px;
+  }
+
+  .drawer-sublink {
+    display: block;
+    padding: 6px 4px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+</style>
+
+<script>
+  const header = document.getElementById('site-header');
+  if (header) {
+    const onScroll = () => {
+      header.classList.toggle('is-scrolled', window.scrollY > 24);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  // Dropdown toggle for keyboard/click
+  document.querySelectorAll('.dropdown-toggle').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const parent = btn.closest('.nav-item');
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      document.querySelectorAll('.nav-item.is-open').forEach((el) => el.classList.remove('is-open'));
+      if (!expanded && parent) {
+        parent.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item.is-open').forEach((el) => el.classList.remove('is-open'));
+    document.querySelectorAll('.dropdown-toggle').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+  });
+
+  // Mobile drawer
+  const openBtn = document.getElementById('mobile-menu-open');
+  const closeBtn = document.getElementById('mobile-menu-close');
+  const drawer = document.getElementById('mobile-drawer');
+  const backdrop = document.getElementById('mobile-drawer-backdrop');
+
+  function openDrawer() {
+    if (!drawer || !openBtn) return;
+    drawer.hidden = false;
+    drawer.setAttribute('aria-hidden', 'false');
+    openBtn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    closeBtn?.focus();
+  }
+
+  function closeDrawer() {
+    if (!drawer || !openBtn) return;
+    drawer.hidden = true;
+    drawer.setAttribute('aria-hidden', 'true');
+    openBtn.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    openBtn.focus();
+  }
+
+  openBtn?.addEventListener('click', openDrawer);
+  closeBtn?.addEventListener('click', closeDrawer);
+  backdrop?.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer && !drawer.hidden) closeDrawer();
+  });
+</script>

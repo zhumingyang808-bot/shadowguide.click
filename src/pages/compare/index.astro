@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS } from '../../data/brands';
+import { PLANS } from '../../data/plans';
+import { AFFILIATE_ENTRIES } from '../../data/affiliate';
+import { COUPONS } from '../../data/coupons';
+
+const serialized = JSON.stringify({
+  brands: BRANDS.map((b) => ({
+    id: b.id,
+    name: b.name,
+    slug: b.slug,
+    rank: b.rank,
+    protocols: b.protocols,
+    lineTypes: b.lineTypes,
+    deviceLimit: b.deviceLimit,
+    affUrl: AFFILIATE_ENTRIES[b.id]?.url ?? '',
+    coupon: COUPONS.find((c) => c.brandId === b.id)?.code ?? null,
+    plans: PLANS.filter((p) => p.brandId === b.id).map((p) => ({
+      name: p.name,
+      cycle: p.cycle,
+      price: p.price,
+      trafficGb: p.trafficGb,
+      costPerGb: p.metrics.costPerGb,
+    })),
+  })),
+});
+---
+
+<BaseLayout
+  title="多品牌横向比较器｜自由勾选对比参数与套餐 - 影梯指南"
+  description="自由选择 2 至 4 家品牌同表对比套餐价格、流量额度、优惠码、协议与线路特征。"
+  canonicalPath="/compare/"
+  noindex={true}
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>品牌对比</span>
+      </nav>
+      <h1>交互式多品牌横向比较</h1>
+      <p class="page-lead">勾选 2–4 家品牌即可同台对比入门价格、流量额度、优惠码与官方入口。</p>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom: 56px;">
+    <div class="compare-picker" id="compare-picker">
+      <div class="cp-controls">
+        <button type="button" class="btn btn-secondary" id="clear-compare">清空选择</button>
+        <span id="compare-count" class="badge badge-aurora">已选 2 家</span>
+      </div>
+      <div class="cp-chips" id="cp-chips">
+        {
+          BRANDS.map((b, idx) => (
+            <label class="cp-chip">
+              <input type="checkbox" value={b.id} checked={idx === 0 || idx === 5} />
+              <span>#{b.rank} {b.name}</span>
+            </label>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top: 20px;">
+      <table>
+        <thead><tr id="cp-head"><th>对比项目</th></tr></thead>
+        <tbody id="cp-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <script type="application/json" id="compare-data" set:html={serialized}></script>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 36px 0 20px; }
+  .page-hero h1 { margin: 0 0 10px; }
+  .page-lead { margin: 0; color: var(--text-secondary); }
+  .compare-picker { padding: 18px; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: 10px; }
+  .cp-controls { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .cp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cp-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 6px; background: var(--bg-deep); border: 1px solid var(--border-subtle); font-size: 13px; cursor: pointer; }
+</style>
+
+<script>
+  const raw = document.getElementById('compare-data');
+  const chipsEl = document.getElementById('cp-chips');
+  const headEl = document.getElementById('cp-head');
+  const bodyEl = document.getElementById('cp-body');
+  const countEl = document.getElementById('compare-count');
+  const clearBtn = document.getElementById('clear-compare');
+
+  if (raw && chipsEl && headEl && bodyEl && countEl) {
+    const { brands } = JSON.parse(raw.textContent || '{}');
+    const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+
+    const render = () => {
+      const checked = Array.from(chipsEl.querySelectorAll<HTMLInputElement>('input:checked')).map((i) => i.value).slice(0, 4);
+      countEl.textContent = `已选 ${checked.length} 家（最多 4 家）`;
+      const selected = checked.map((id) => brands.find((b: any) => b.id === id)).filter(Boolean);
+
+      if (selected.length === 0) {
+        headEl.innerHTML = '<th>对比项目</th>';
+        bodyEl.innerHTML = '<tr><td>请至少勾选 1 家品牌进行查看。</td></tr>';
+        return;
+      }
+
+      headEl.innerHTML = `<th>对比项目</th>${selected.map((b: any) => `<th><a href="/brands/${esc(b.slug)}/">${esc(b.name)}</a></th>`).join('')}`;
+      const rows = [
+        ['推荐序位', ...selected.map((b: any) => `#${b.rank}`)],
+        ['协议支持', ...selected.map((b: any) => esc(b.protocols.join(' / ')))],
+        ['线路类型', ...selected.map((b: any) => esc(b.lineTypes.join(' / ')))],
+        ['优惠码', ...selected.map((b: any) => esc(b.coupon || '暂无'))],
+        ['入门套餐', ...selected.map((b: any) => b.plans[0] ? `${esc(b.plans[0].name)} (¥${b.plans[0].price})` : '—')],
+        ['流量额度', ...selected.map((b: any) => b.plans[0]?.trafficGb ? `${b.plans[0].trafficGb} GB` : '暂未公布')],
+        ['官网入口', ...selected.map((b: any) => `<a href="${esc(b.affUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="btn btn-primary">前往官网</a>`)],
+      ];
+      bodyEl.innerHTML = rows.map((r) => `<tr><td><strong>${r[0]}</strong></td>${r.slice(1).map((c) => `<td>${c}</td>`).join('')}</tr>`).join('');
+    };
+
+    chipsEl.addEventListener('change', (e) => {
+      const checked = chipsEl.querySelectorAll<HTMLInputElement>('input:checked');
+      if (checked.length > 4 && e.target instanceof HTMLInputElement) {
+        e.target.checked = false;
+      }
+      render();
+    });
+    clearBtn?.addEventListener('click', () => {
+      chipsEl.querySelectorAll<HTMLInputElement>('input:checked').forEach((i) => { i.checked = false; });
+      render();
+    });
+    render();
+  }
+</script>

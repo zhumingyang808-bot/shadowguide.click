@@ -1,0 +1,97 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import { COUPONS } from '../../data/coupons';
+---
+
+<BaseLayout
+  title="机场优惠码汇总｜折扣比例、大小写与适用条件核对 - 影梯指南"
+  description="汇总快狸 kl888、极连云 jly888、光年梯 gnt80、星岛梦 nmw888 等优惠码，保留原始大小写并标注适用范围。"
+  canonicalPath="/coupons/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>优惠码汇总</span>
+      </nav>
+      <h1>机场优惠码与折扣规则汇总</h1>
+      <p class="page-lead">
+        优惠码严格区分大小写与适用套餐范围；未明确折扣比例的优惠码均标注“以结算页面显示为准”，不擅自估算折后价。
+      </p>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom: 56px;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>品牌</th>
+            <th>优惠码</th>
+            <th>折扣说明</th>
+            <th>适用范围</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            COUPONS.map((c) => (
+              <tr>
+                <td><a href={`/brands/${c.brandId}/`}><strong>{c.brandName}</strong></a></td>
+                <td>
+                  {c.code ? (
+                    <button type="button" class="copy-code-btn tabular-nums" data-copy-code={c.code} title="点击复制优惠码">
+                      {c.code}
+                    </button>
+                  ) : (
+                    <span style="color: var(--text-muted);">暂无</span>
+                  )}
+                  {c.altCaseCode && <span class="alt-case"> / {c.altCaseCode}</span>}
+                </td>
+                <td>{c.discountLabel}</td>
+                <td>{c.applicableScope}{c.notes ? `（${c.notes}）` : ''}</td>
+                <td><AffiliateLink brandId={c.brandId} label="前往使用" class="btn btn-secondary" /></td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 36px 0 24px; }
+  .page-hero h1 { margin: 0 0 10px; }
+  .page-lead { margin: 0; color: var(--text-secondary); }
+  .copy-code-btn {
+    padding: 4px 10px;
+    border-radius: 5px;
+    background: rgba(233, 185, 110, 0.14);
+    border: 1px solid rgba(233, 185, 110, 0.4);
+    color: var(--accent-amber);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .alt-case {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-code]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.dataset.copyCode!;
+      try {
+        await navigator.clipboard.writeText(code);
+        const orig = btn.textContent;
+        btn.textContent = `已复制 ${code}`;
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      } catch {
+        // Fallback no-op
+      }
+    });
+  });
+</script>

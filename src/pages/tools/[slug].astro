@@ -1,0 +1,428 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TOOLS, type ToolMeta } from '../../data/tools';
+import { BRANDS } from '../../data/brands';
+import { PLANS } from '../../data/plans';
+import { AFFILIATE_ENTRIES } from '../../data/affiliate';
+import { COUPONS } from '../../data/coupons';
+
+export function getStaticPaths() {
+  return TOOLS.map((tool) => ({
+    params: { slug: tool.slug },
+    props: { tool },
+  }));
+}
+
+interface Props {
+  tool: ToolMeta;
+}
+
+const { tool } = Astro.props;
+
+const serializedData = JSON.stringify({
+  brands: BRANDS.map((b) => ({
+    id: b.id,
+    name: b.name,
+    slug: b.slug,
+    rank: b.rank,
+    protocols: b.protocols,
+    lineTypes: b.lineTypes,
+    deviceLimit: b.deviceLimit,
+    affUrl: AFFILIATE_ENTRIES[b.id]?.url ?? '',
+    coupon: COUPONS.find((c) => c.brandId === b.id)?.code ?? null,
+  })),
+  plans: PLANS.map((p) => ({
+    id: p.id,
+    brandId: p.brandId,
+    name: p.name,
+    cycle: p.cycle,
+    price: p.price,
+    trafficGb: p.trafficGb,
+    multiplier: p.multiplier,
+    discountRate: p.discountRate,
+    costPerGb: p.metrics.costPerGb,
+    discountedPrice: p.metrics.discountedPrice,
+    discountedCostPerGb: p.metrics.discountedCostPerGb,
+  })),
+});
+---
+
+<BaseLayout
+  title={`${tool.name}｜极地工具研究室 - 影梯指南`}
+  description={tool.shortDesc}
+  canonicalPath={`/tools/${tool.slug}/`}
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><a href="/tools/">实用工具</a><span>/</span><span>{tool.name}</span>
+      </nav>
+      <span class="badge badge-aurora">{tool.category}</span>
+      <h1 style="margin: 10px 0 8px;">{tool.name}</h1>
+      <p class="page-lead">{tool.shortDesc}</p>
+    </div>
+  </section>
+
+  <section class="container tool-workspace" style="padding-bottom: 56px;">
+    <div class="tool-panel" id="tool-app" data-tool-slug={tool.slug}>
+      <noscript>
+        <p>请启用浏览器 JavaScript 以使用交互计算功能。</p>
+      </noscript>
+    </div>
+
+    <div class="tool-formula-box">
+      <strong>计算口径说明：</strong>{tool.formulaNote}
+    </div>
+
+    <div class="other-tools">
+      <h2>切换其他工具</h2>
+      <div class="ot-links">
+        {TOOLS.filter((t) => t.slug !== tool.slug).map((t) => (
+          <a href={`/tools/${t.slug}/`} class="badge">{t.name}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="tool-dataset" set:html={serializedData}></script>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 32px 0 20px; }
+  .page-lead { margin: 0; color: var(--text-secondary); max-width: 780px; }
+  .tool-panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    min-height: 280px;
+  }
+  .tool-formula-box {
+    margin-top: 18px;
+    padding: 14px 18px;
+    background: rgba(80, 227, 194, 0.08);
+    border: 1px solid rgba(80, 227, 194, 0.28);
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+  .other-tools { margin-top: 28px; }
+  .other-tools h2 { margin: 0 0 12px; font-size: 18px; }
+  .ot-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .ot-links a { padding: 8px 12px; min-height: 36px; }
+  :global(.t-grid) { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  :global(.t-field) { display: flex; flex-direction: column; gap: 6px; }
+  :global(.t-field label) { font-size: 13px; color: var(--text-secondary); font-weight: 600; }
+  :global(.t-field input), :global(.t-field select) {
+    min-height: 44px; padding: 8px 12px; border-radius: 6px;
+    border: 1px solid var(--border-strong); background: var(--bg-deep); color: var(--text-primary); font-size: 15px;
+  }
+  :global(.t-results) { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+  :global(.t-stat) { padding: 14px; background: var(--bg-deep); border: 1px solid var(--border-subtle); border-radius: 8px; }
+  :global(.t-stat span) { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  :global(.t-stat strong) { font-size: 20px; color: var(--accent-aurora); font-family: var(--font-mono); }
+  :global(.t-bar-wrap) { margin-top: 16px; display: grid; gap: 10px; }
+  :global(.t-bar-row) { display: grid; grid-template-columns: 120px 1fr 90px; align-items: center; gap: 10px; font-size: 13px; }
+  :global(.t-bar-track) { height: 10px; background: var(--bg-deep); border-radius: 99px; overflow: hidden; }
+  :global(.t-bar-fill) { height: 100%; background: linear-gradient(90deg, #50E3C2, #79BEF5); border-radius: 99px; }
+  :global(.t-warn) { margin-top: 12px; padding: 10px 14px; border-radius: 6px; background: rgba(233, 185, 110, 0.14); color: var(--accent-amber); font-size: 13px; }
+</style>
+
+<script>
+  const app = document.getElementById('tool-app');
+  const rawEl = document.getElementById('tool-dataset');
+  if (app && rawEl) {
+    const slug = app.dataset.toolSlug || '';
+    const data = JSON.parse(rawEl.textContent || '{}');
+
+    const num = (v: unknown, fallback = 0): number => {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : fallback;
+    };
+    const pos = (v: unknown): number | null => {
+      const n = Number(v);
+      return Number.isFinite(n) && n > 0 ? n : null;
+    };
+    const fmt = (v: number | null, d = 2, prefix = '¥'): string =>
+      v === null || !Number.isFinite(v) ? '待确认/无效输入' : `${prefix}${v.toFixed(d)}`;
+    const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+
+    if (slug === 'per-gb-cost') {
+      app.innerHTML = `
+        <div class="t-grid">
+          <div class="t-field"><label for="p-price">套餐金额 (元)</label><input id="p-price" type="number" min="0" step="0.01" value="22" /></div>
+          <div class="t-field"><label for="p-gb">周期流量 (GB)</label><input id="p-gb" type="number" min="0" step="1" value="150" /></div>
+          <div class="t-field"><label for="p-cycle">付款周期</label>
+            <select id="p-cycle"><option value="monthly">月付 (1个周期)</option><option value="annual">年付 (按12个周期估算)</option><option value="one-time">一次性总流量</option></select>
+          </div>
+          <div class="t-field"><label for="p-disc">优惠折扣系数 (1=无折扣, 0.8=8折)</label><input id="p-disc" type="number" min="0.1" max="1" step="0.05" value="0.8" /></div>
+        </div>
+        <div class="t-results" id="t-out"></div>`;
+      const update = () => {
+        const price = pos((document.getElementById('p-price') as HTMLInputElement).value);
+        const gb = pos((document.getElementById('p-gb') as HTMLInputElement).value);
+        const cycle = (document.getElementById('p-cycle') as HTMLSelectElement).value;
+        const disc = pos((document.getElementById('p-disc') as HTMLInputElement).value);
+        const validDisc = disc && disc > 0 && disc <= 1 ? disc : 1;
+        const totalGb = gb ? (cycle === 'annual' ? gb * 12 : gb) : null;
+        const unit = price && totalGb ? price / totalGb : null;
+        const discPrice = price ? price * validDisc : null;
+        const discUnit = discPrice && totalGb ? discPrice / totalGb : null;
+        document.getElementById('t-out')!.innerHTML = `
+          <div class="t-stat"><span>总计可用流量</span><strong>${totalGb ? `${totalGb} GB` : '未知'}</strong></div>
+          <div class="t-stat"><span>原价每GB成本</span><strong>${unit ? fmt(unit, 3) + '/GB' : '无法计算'}</strong></div>
+          <div class="t-stat"><span>折后实付参考</span><strong>${fmt(discPrice, 2)}</strong></div>
+          <div class="t-stat"><span>折后每GB成本</span><strong>${discUnit ? fmt(discUnit, 3) + '/GB' : '无法计算'}</strong></div>`;
+      };
+      app.querySelectorAll('input,select').forEach((el) => el.addEventListener('input', update));
+      update();
+    } else if (slug === 'effective-traffic-cost') {
+      app.innerHTML = `
+        <div class="t-grid">
+          <div class="t-field"><label for="e-price">实际付款金额 (元)</label><input id="e-price" type="number" min="0" step="0.01" value="22" /></div>
+          <div class="t-field"><label for="e-gb">套餐标称流量 (GB)</label><input id="e-gb" type="number" min="0" step="1" value="150" /></div>
+          <div class="t-field"><label for="e-mult">节点计费倍率 (如 1、2、0.5)</label><input id="e-mult" type="number" min="0.1" step="0.1" value="1" /></div>
+          <div class="t-field"><label for="e-used">实际使用流量 (GB，真实传输量)</label><input id="e-used" type="number" min="0" step="0.5" value="50" /></div>
+        </div>
+        <div id="e-warn"></div>
+        <div class="t-results" id="t-out"></div>
+        <div class="t-bar-wrap" id="e-bar"></div>`;
+      const update = () => {
+        const price = pos((document.getElementById('e-price') as HTMLInputElement).value);
+        const gb = pos((document.getElementById('e-gb') as HTMLInputElement).value);
+        const mult = pos((document.getElementById('e-mult') as HTMLInputElement).value);
+        const usedRaw = (document.getElementById('e-used') as HTMLInputElement).value;
+        const used = usedRaw === '' ? null : Number(usedRaw);
+        const validUsed = used !== null && Number.isFinite(used) && used > 0 ? used : null;
+        const warnEl = document.getElementById('e-warn')!;
+        const outEl = document.getElementById('t-out')!;
+        const barEl = document.getElementById('e-bar')!;
+
+        if (!price || !gb || !mult || !validUsed) {
+          warnEl.innerHTML = '<div class="t-warn">请输入大于 0 的有效金额、标称流量、倍率与实际使用流量。</div>';
+          outEl.innerHTML = '';
+          barEl.innerHTML = '';
+          return;
+        }
+
+        const nominalUnit = price / gb;
+        const availableGb = gb / mult;
+        const multAdjustedUnit = price / availableGb;
+        const actualUnit = price / validUsed;
+        const remainingGb = availableGb - validUsed;
+        const utilizationPct = (validUsed / availableGb) * 100;
+
+        if (validUsed > availableGb) {
+          warnEl.innerHTML = `<div class="t-warn">提示：当前实际使用流量 (${validUsed.toFixed(1)} GB) 已超过倍率折算后的可用总流量 (${availableGb.toFixed(1)} GB)，将触发流量超限或额外扣费。</div>`;
+        } else {
+          warnEl.innerHTML = '';
+        }
+
+        outEl.innerHTML = `
+          <div class="t-stat"><span>1. 标称每GB费用</span><strong>${fmt(nominalUnit, 3)}/GB</strong></div>
+          <div class="t-stat"><span>2. 倍率调整后每GB费用</span><strong>${fmt(multAdjustedUnit, 3)}/GB</strong></div>
+          <div class="t-stat"><span>3. 实际每GB使用成本</span><strong>${fmt(actualUnit, 3)}/GB</strong></div>
+          <div class="t-stat"><span>可用总流量 (${mult}x)</span><strong>${availableGb.toFixed(1)} GB</strong></div>
+          <div class="t-stat"><span>剩余可用流量</span><strong>${Math.max(0, remainingGb).toFixed(1)} GB</strong></div>
+          <div class="t-stat"><span>流量利用率</span><strong>${utilizationPct.toFixed(2)}%</strong></div>`;
+
+        const clampedPct = Math.min(100, Math.max(0, utilizationPct));
+        barEl.innerHTML = `
+          <div class="t-bar-row">
+            <span>实际利用率</span>
+            <div class="t-bar-track"><div class="t-bar-fill" style="width:${clampedPct.toFixed(2)}%"></div></div>
+            <span class="tabular-nums">${utilizationPct.toFixed(2)}%</span>
+          </div>`;
+      };
+      app.querySelectorAll('input').forEach((el) => el.addEventListener('input', update));
+      update();
+    } else if (slug === 'monthly-vs-annual') {
+      app.innerHTML = `
+        <div class="t-grid">
+          <div class="t-field"><label for="m-price">月付单价 (元/月)</label><input id="m-price" type="number" min="0" step="0.1" value="18" /></div>
+          <div class="t-field"><label for="a-price">年付总额 (元/年)</label><input id="a-price" type="number" min="0" step="0.1" value="109" /></div>
+        </div>
+        <div class="t-results" id="t-out"></div><div class="t-bar-wrap" id="t-bar"></div>`;
+      const update = () => {
+        const m = pos((document.getElementById('m-price') as HTMLInputElement).value);
+        const a = pos((document.getElementById('a-price') as HTMLInputElement).value);
+        const m12 = m ? m * 12 : null;
+        const aMonthly = a ? a / 12 : null;
+        const diff = m12 && a ? m12 - a : null;
+        const breakeven = m && a ? a / m : null;
+        document.getElementById('t-out')!.innerHTML = `
+          <div class="t-stat"><span>月付12个月总计</span><strong>${fmt(m12, 2)}</strong></div>
+          <div class="t-stat"><span>年付折合月均</span><strong>${fmt(aMonthly, 2)}/月</strong></div>
+          <div class="t-stat"><span>全年差额（月付−年付）</span><strong>${diff !== null ? fmt(diff, 2) : '无效输入'}</strong></div>
+          <div class="t-stat"><span>年付回本周期</span><strong>${breakeven ? `${breakeven.toFixed(1)} 个月` : '无效输入'}</strong></div>`;
+        if (m12 && a) {
+          const max = Math.max(m12, a);
+          document.getElementById('t-bar')!.innerHTML = `
+            <div class="t-bar-row"><span>连续月付12月</span><div class="t-bar-track"><div class="t-bar-fill" style="width:${(m12/max)*100}%"></div></div><span class="tabular-nums">${fmt(m12,0)}</span></div>
+            <div class="t-bar-row"><span>年付一次性</span><div class="t-bar-track"><div class="t-bar-fill" style="width:${(a/max)*100}%"></div></div><span class="tabular-nums">${fmt(a,0)}</span></div>`;
+        }
+      };
+      app.querySelectorAll('input').forEach((el) => el.addEventListener('input', update));
+      update();
+    } else if (slug === 'multiplier-converter') {
+      app.innerHTML = `
+        <div class="t-grid">
+          <div class="t-field"><label for="mc-gb">套餐标称流量 (GB)</label><input id="mc-gb" type="number" min="1" step="10" value="150" /></div>
+          <div class="t-field"><label for="mc-real">计划真实下载量 (GB)</label><input id="mc-real" type="number" min="1" step="1" value="30" /></div>
+        </div>
+        <div class="t-bar-wrap" id="t-bar"></div>`;
+      const update = () => {
+        const gb = pos((document.getElementById('mc-gb') as HTMLInputElement).value);
+        const real = pos((document.getElementById('mc-real') as HTMLInputElement).value);
+        if (!gb || !real) { document.getElementById('t-bar')!.innerHTML = '<div class="t-warn">请输入大于 0 的有效流量数值。</div>'; return; }
+        const mults = [0.5, 1, 1.5, 2, 3];
+        document.getElementById('t-bar')!.innerHTML = mults.map((k) => {
+          const avail = gb / k;
+          const deducted = real * k;
+          const pct = Math.min(100, (avail / (gb * 2)) * 100);
+          return `<div class="t-bar-row"><span>${k}x 倍率 (可用${avail.toFixed(0)}G)</span><div class="t-bar-track"><div class="t-bar-fill" style="width:${pct}%"></div></div><span class="tabular-nums">扣 ${deducted.toFixed(1)}G</span></div>`;
+        }).join('');
+      };
+      app.querySelectorAll('input').forEach((el) => el.addEventListener('input', update));
+      update();
+    } else if (slug === 'one-time-runway') {
+      app.innerHTML = `
+        <div class="t-grid">
+          <div class="t-field"><label for="o-price">一次性金额 (元)</label><input id="o-price" type="number" min="1" value="99" /></div>
+          <div class="t-field"><label for="o-gb">总流量 (GB)</label><input id="o-gb" type="number" min="1" value="100" /></div>
+          <div class="t-field"><label for="o-use">预估每月消耗 (GB)</label><input id="o-use" type="number" min="1" value="15" /></div>
+        </div>
+        <div class="t-results" id="t-out"></div>`;
+      const update = () => {
+        const p = pos((document.getElementById('o-price') as HTMLInputElement).value);
+        const gb = pos((document.getElementById('o-gb') as HTMLInputElement).value);
+        const use = pos((document.getElementById('o-use') as HTMLInputElement).value);
+        const months = gb && use ? gb / use : null;
+        const perMonth = p && months ? p / months : null;
+        const perGb = p && gb ? p / gb : null;
+        document.getElementById('t-out')!.innerHTML = `
+          <div class="t-stat"><span>预计可用月数</span><strong>${months ? `${months.toFixed(1)} 个月` : '无效输入'}</strong></div>
+          <div class="t-stat"><span>折合月均支出</span><strong>${fmt(perMonth, 2)}/月</strong></div>
+          <div class="t-stat"><span>每GB单价</span><strong>${perGb ? fmt(perGb, 3) + '/GB' : '无效输入'}</strong></div>`;
+      };
+      app.querySelectorAll('input').forEach((el) => el.addEventListener('input', update));
+      update();
+    } else if (slug === 'bandwidth-download-time') {
+      app.innerHTML = `
+        <div class="t-grid">
+          <div class="t-field"><label for="b-mbps">可用带宽 (Mbps)</label><input id="b-mbps" type="number" min="1" value="100" /></div>
+          <div class="t-field"><label for="b-gb">文件体积 (GB, 十进制)</label><input id="b-gb" type="number" min="0.1" step="0.5" value="5" /></div>
+        </div>
+        <div class="t-results" id="t-out"></div>`;
+      const update = () => {
+        const mbps = pos((document.getElementById('b-mbps') as HTMLInputElement).value);
+        const gb = pos((document.getElementById('b-gb') as HTMLInputElement).value);
+        const mbpsSpeed = mbps ? mbps / 8 : null;
+        const secs = mbpsSpeed && gb ? (gb * 1000) / mbpsSpeed : null;
+        document.getElementById('t-out')!.innerHTML = `
+          <div class="t-stat"><span>理论下载速率</span><strong>${mbpsSpeed ? `${mbpsSpeed.toFixed(2)} MB/s` : '无效输入'}</strong></div>
+          <div class="t-stat"><span>理论耗时（秒）</span><strong>${secs ? `${secs.toFixed(0)} 秒` : '无效输入'}</strong></div>
+          <div class="t-stat"><span>折合分钟</span><strong>${secs ? `${(secs / 60).toFixed(1)} 分钟` : '无效输入'}</strong></div>`;
+      };
+      app.querySelectorAll('input').forEach((el) => el.addEventListener('input', update));
+      update();
+    } else if (slug === 'monthly-traffic-estimator') {
+      app.innerHTML = `
+        <div class="t-grid">
+          <div class="t-field"><label for="u-web">每日网页/AI/办公 (小时)</label><input id="u-web" type="number" min="0" step="0.5" value="3" /></div>
+          <div class="t-field"><label for="u-hd">每日 1080P 视频 (小时)</label><input id="u-hd" type="number" min="0" step="0.5" value="1" /></div>
+          <div class="t-field"><label for="u-4k">每日 4K 视频 (小时)</label><input id="u-4k" type="number" min="0" step="0.5" value="0" /></div>
+        </div>
+        <div class="t-results" id="t-out"></div>`;
+      const update = () => {
+        const web = Math.max(0, num((document.getElementById('u-web') as HTMLInputElement).value));
+        const hd = Math.max(0, num((document.getElementById('u-hd') as HTMLInputElement).value));
+        const uhd = Math.max(0, num((document.getElementById('u-4k') as HTMLInputElement).value));
+        const dailyGb = web * 0.25 + hd * 2.2 + uhd * 6.5;
+        const monthlyGb = dailyGb * 30;
+        const tier = monthlyGb <= 66 ? '66–100 GB 轻量档' : monthlyGb <= 150 ? '120–150 GB 均衡档' : '300 GB 以上大容量档';
+        document.getElementById('t-out')!.innerHTML = `
+          <div class="t-stat"><span>预估日均消耗</span><strong>${dailyGb.toFixed(1)} GB/天</strong></div>
+          <div class="t-stat"><span>预估月度需求</span><strong>${monthlyGb.toFixed(0)} GB/月</strong></div>
+          <div class="t-stat"><span>建议关注档位</span><strong style="font-size:15px">${tier}</strong></div>`;
+      };
+      app.querySelectorAll('input').forEach((el) => el.addEventListener('input', update));
+      update();
+    } else if (slug === 'budget-filter') {
+      app.innerHTML = `
+        <div class="t-grid">
+          <div class="t-field"><label for="f-max">预算上限 (元)</label><input id="f-max" type="number" min="1" value="25" /></div>
+          <div class="t-field"><label for="f-cycle">周期类型</label>
+            <select id="f-cycle"><option value="monthly">月付</option><option value="annual">年付</option><option value="one-time">一次性</option></select>
+          </div>
+          <div class="t-field"><label for="f-min-gb">最低流量 (GB, 0=不限)</label><input id="f-min-gb" type="number" min="0" value="100" /></div>
+        </div>
+        <div class="table-wrap" style="margin-top:16px"><table><thead><tr><th>品牌</th><th>套餐</th><th>价格</th><th>流量</th><th>官网</th></tr></thead><tbody id="f-body"></tbody></table></div>`;
+      const update = () => {
+        const max = pos((document.getElementById('f-max') as HTMLInputElement).value) ?? 9999;
+        const cycle = (document.getElementById('f-cycle') as HTMLSelectElement).value;
+        const minGb = Math.max(0, num((document.getElementById('f-min-gb') as HTMLInputElement).value));
+        const matched = data.plans.filter((p: any) => p.cycle === cycle && p.price <= max && (minGb === 0 || (p.trafficGb && p.trafficGb >= minGb)));
+        const tbody = document.getElementById('f-body')!;
+        if (matched.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5">当前条件暂无匹配套餐，请适当放宽预算或降低流量门槛。</td></tr>';
+          return;
+        }
+        tbody.innerHTML = matched.map((p: any) => {
+          const b = data.brands.find((br: any) => br.id === p.brandId);
+          return `<tr><td><a href="/brands/${esc(b.slug)}/"><strong>${esc(b.name)}</strong></a></td><td>${esc(p.name)}</td><td class="tabular-nums">¥${p.price}</td><td class="tabular-nums">${p.trafficGb ? p.trafficGb + ' GB' : '暂未公布'}</td><td><a href="${esc(b.affUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="btn btn-secondary">官网</a></td></tr>`;
+        }).join('');
+      };
+      app.querySelectorAll('input,select').forEach((el) => el.addEventListener('input', update));
+      update();
+    } else if (slug === 'brand-comparator') {
+      const opts = data.brands.map((b: any) => `<option value="${esc(b.id)}">#${b.rank} ${esc(b.name)}</option>`).join('');
+      app.innerHTML = `
+        <div class="t-grid">
+          <div class="t-field"><label for="c-1">品牌 A</label><select id="c-1">${opts}</select></div>
+          <div class="t-field"><label for="c-2">品牌 B</label><select id="c-2">${opts}</select></div>
+          <div class="t-field"><label for="c-3">品牌 C (可选)</label><select id="c-3"><option value="">不选</option>${opts}</select></div>
+        </div>
+        <div id="c-warn"></div>
+        <div class="table-wrap" style="margin-top:16px"><table><thead><tr><th>对比项</th><th>品牌 A</th><th>品牌 B</th><th>品牌 C</th></tr></thead><tbody id="c-body"></tbody></table></div>`;
+      (document.getElementById('c-2') as HTMLSelectElement).value = 'muguang';
+      (document.getElementById('c-3') as HTMLSelectElement).value = 'jilianyun';
+      const update = () => {
+        const ids = ['c-1', 'c-2', 'c-3'].map((id) => (document.getElementById(id) as HTMLSelectElement).value).filter(Boolean);
+        const unique = [...new Set(ids)];
+        document.getElementById('c-warn')!.innerHTML = unique.length < ids.length ? '<div class="t-warn">检测到重复选择的品牌，已自动去重展示。</div>' : '';
+        const selected = unique.map((id) => data.brands.find((b: any) => b.id === id)).filter(Boolean);
+        const rows = [
+          ['推荐序位', ...selected.map((b: any) => `#${b.rank}`)],
+          ['优惠码', ...selected.map((b: any) => b.coupon || '暂无')],
+          ['协议 / 线路', ...selected.map((b: any) => `${b.protocols[0]} / ${b.lineTypes[0]}`)],
+          ['入门套餐', ...selected.map((b: any) => { const p = data.plans.find((pl: any) => pl.brandId === b.id); return p ? `${p.name} (¥${p.price})` : '—'; })],
+          ['官网入口', ...selected.map((b: any) => `<a href="${esc(b.affUrl)}" target="_blank" rel="sponsored nofollow noopener noreferrer" class="btn btn-primary">前往官网</a>`)],
+        ];
+        document.getElementById('c-body')!.innerHTML = rows.map((r) => `<tr><td><strong>${r[0]}</strong></td>${r.slice(1).map((c) => `<td>${c}</td>`).join('')}</tr>`).join('');
+      };
+      app.querySelectorAll('select').forEach((el) => el.addEventListener('change', update));
+      update();
+    } else if (slug === 'cumulative-spend') {
+      app.innerHTML = `
+        <div class="t-grid">
+          <div class="t-field"><label for="cs-first">首月实付 (元)</label><input id="cs-first" type="number" min="0" value="17.6" /></div>
+          <div class="t-field"><label for="cs-renew">续费月付 (元/月)</label><input id="cs-renew" type="number" min="0" value="22" /></div>
+        </div>
+        <div class="t-bar-wrap" id="t-bar"></div>`;
+      const update = () => {
+        const first = pos((document.getElementById('cs-first') as HTMLInputElement).value);
+        const renew = pos((document.getElementById('cs-renew') as HTMLInputElement).value);
+        if (!first || !renew) { document.getElementById('t-bar')!.innerHTML = '<div class="t-warn">请输入有效的正数金额。</div>'; return; }
+        const horizons = [6, 12, 24, 36];
+        const max = first + renew * 35;
+        document.getElementById('t-bar')!.innerHTML = horizons.map((m) => {
+          const total = first + renew * (m - 1);
+          return `<div class="t-bar-row"><span>${m} 个月累计</span><div class="t-bar-track"><div class="t-bar-fill" style="width:${(total/max)*100}%"></div></div><span class="tabular-nums">${fmt(total, 2)}</span></div>`;
+        }).join('');
+      };
+      app.querySelectorAll('input').forEach((el) => el.addEventListener('input', update));
+      update();
+    }
+  }
+</script>

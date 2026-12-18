@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="全站中文搜索｜检索品牌、套餐、术语与排障文章 - 影梯指南"
+  description="使用 Pagefind 中文全文搜索引擎检索影梯指南收录的 30 家品牌、48 篇深度文章与 30 个术语词典。"
+  canonicalPath="/search/"
+  noindex={true}
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>全站搜索</span>
+      </nav>
+      <h1>全站中文全文检索</h1>
+      <p class="page-lead">支持搜索品牌名称（如快狸、暮光加速）、协议术语（IEPL、IPLC、VLESS）、预算词或报错代码（403）。</p>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom: 56px;">
+    <div class="search-box-wrap">
+      <label for="pf-query" class="sr-only">输入搜索关键词</label>
+      <input id="pf-query" type="search" placeholder="输入关键词搜索，例如：快狸、20元、IEPL、403..." autocomplete="off" />
+      <button type="button" id="pf-clear" class="btn btn-secondary">清空</button>
+    </div>
+
+    <div class="quick-tags">
+      <span>热门检索词：</span>
+      {['快狸', '暮光加速', '极连云', 'IEPL', 'IPLC', '梯子推荐', '20元', '403', '年付', '流量倍率'].map((kw) => (
+        <button type="button" class="badge quick-kw" data-kw={kw}>{kw}</button>
+      ))}
+    </div>
+
+    <div id="pf-status" class="pf-status">输入关键词后将自动检索全站内容。</div>
+    <div id="pf-results" class="pf-results"></div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 36px 0 20px; }
+  .page-hero h1 { margin: 0 0 10px; }
+  .page-lead { margin: 0; color: var(--text-secondary); }
+  .search-box-wrap { display: flex; gap: 10px; max-width: 680px; }
+  .search-box-wrap input {
+    flex: 1; min-height: 46px; padding: 10px 14px; border-radius: 8px;
+    border: 1px solid var(--border-strong); background: var(--surface-1); color: var(--text-primary); font-size: 16px;
+  }
+  .quick-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; color: var(--text-muted); }
+  .quick-kw { cursor: pointer; }
+  .pf-status { margin-top: 18px; color: var(--text-secondary); font-size: 14px; }
+  .pf-results { margin-top: 16px; display: grid; gap: 12px; }
+  :global(.pf-card) { padding: 16px 18px; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: 10px; }
+  :global(.pf-card h2) { margin: 0 0 6px; font-size: 18px; }
+  :global(.pf-card p) { margin: 0; font-size: 14px; color: var(--text-secondary); }
+</style>
+
+<script>
+  const input = document.getElementById('pf-query') as HTMLInputElement | null;
+  const clearBtn = document.getElementById('pf-clear');
+  const statusEl = document.getElementById('pf-status');
+  const resultsEl = document.getElementById('pf-results');
+
+  let pagefind: any = null;
+
+  async function initPagefind() {
+    if (pagefind) return pagefind;
+    try {
+      const pfUrl = '/pagefind/pagefind.js';
+      pagefind = await import(/* @vite-ignore */ pfUrl);
+      await pagefind.init();
+      return pagefind;
+    } catch {
+      return null;
+    }
+  }
+
+  async function runSearch(query: string) {
+    if (!statusEl || !resultsEl) return;
+    const q = query.trim();
+    if (!q) {
+      statusEl.textContent = '输入关键词后将自动检索全站内容。';
+      resultsEl.innerHTML = '';
+      return;
+    }
+    statusEl.textContent = `正在检索“${q}”...`;
+    const pf = await initPagefind();
+    if (!pf) {
+      statusEl.textContent = '搜索索引尚未加载（请先运行生产或预览构建生成 Pagefind 索引）。';
+      return;
+    }
+    const res = await pf.search(q);
+    if (!res.results || res.results.length === 0) {
+      statusEl.textContent = `未找到与“${q}”匹配的内容，请尝试更换关键词（如品牌名、协议或价格）。`;
+      resultsEl.innerHTML = '';
+      return;
+    }
+    const items = await Promise.all(res.results.slice(0, 20).map((r: any) => r.data()));
+    statusEl.textContent = `找到 ${res.results.length} 条相关结果（展示前 ${items.length} 条）：`;
+    resultsEl.innerHTML = items.map((item: any) => `
+      <article class="pf-card">
+        <h2><a href="${item.url}">${item.meta?.title || item.url}</a></h2>
+        <p>${item.excerpt || ''}</p>
+      </article>
+    `).join('');
+  }
+
+  if (input) {
+    const params = new URLSearchParams(window.location.search);
+    const initial = params.get('q');
+    if (initial) {
+      input.value = initial;
+      runSearch(initial);
+    }
+    let timer: number | undefined;
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => runSearch(input.value), 180);
+    });
+  }
+
+  clearBtn?.addEventListener('click', () => {
+    if (input) {
+      input.value = '';
+      runSearch('');
+      input.focus();
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.quick-kw').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (input) {
+        input.value = btn.dataset.kw || '';
+        runSearch(input.value);
+      }
+    });
+  });
+</script>

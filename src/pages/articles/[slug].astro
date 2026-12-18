@@ -1,0 +1,644 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import { BRANDS } from '../../data/brands';
+import { TOOLS } from '../../data/tools';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry, allArticles: articles },
+  }));
+}
+
+const { entry, allArticles } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const isTroubleshooting = entry.data.group === 'G';
+const isTechWiki = entry.data.group === 'E';
+const isReviewOrComp = entry.data.group === 'B' || entry.data.group === 'C';
+const relatedBrands = isTroubleshooting || isTechWiki ? [] : BRANDS.filter((b) => entry.data.relatedBrands.includes(b.id));
+const relatedTools = isTroubleshooting ? [] : TOOLS.filter((t) => entry.data.relatedTools.includes(t.slug));
+const nextArticles = allArticles
+  .filter((a) => a.slug !== entry.slug && (a.data.group === entry.data.group || a.data.order === entry.data.order + 1))
+  .slice(0, 4);
+
+const troubleshootLinks = [
+  { title: '订阅更新失败 403 与超时排查', href: '/articles/43-subscription-403-timeout-troubleshooting/' },
+  { title: '客户端教程与系统兼容中心', href: '/clients/' },
+  { title: '如何保护订阅地址与账号隐私', href: '/articles/46-protect-subscription-url-account-privacy/' },
+  { title: 'DNS 泄漏（DNS Leak）原理词条', href: '/dictionary/dns-leak/' },
+  { title: 'TUN 虚拟网卡模式词条', href: '/dictionary/tun/' },
+];
+
+const techDictLinks = [
+  { title: 'IPLC 国际专线词条', href: '/dictionary/iplc/' },
+  { title: 'IEPL 国际以太网专线词条', href: '/dictionary/iepl/' },
+  { title: 'VLESS 协议词条', href: '/dictionary/vless/' },
+  { title: '流量倍率词条', href: '/dictionary/traffic-multiplier/' },
+  { title: '浏览全部 30 个术语词典', href: '/dictionary/' },
+];
+
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: entry.data.title,
+    description: entry.data.description,
+    datePublished: entry.data.pubDate,
+    dateModified: entry.data.updatedDate,
+    author: { '@type': 'Organization', name: '影梯指南' },
+    publisher: { '@type': 'Organization', name: '影梯指南', url: 'https://shadowguide.click/' },
+    mainEntityOfPage: `https://shadowguide.click/articles/${entry.slug}/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首页', item: 'https://shadowguide.click/' },
+      { '@type': 'ListItem', position: 2, name: '知识库', item: 'https://shadowguide.click/knowledge/' },
+      { '@type': 'ListItem', position: 3, name: entry.data.title, item: `https://shadowguide.click/articles/${entry.slug}/` },
+    ],
+  },
+];
+
+if (entry.data.faq && entry.data.faq.length > 0) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: entry.data.faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={`${entry.data.title} - 影梯指南`}
+  description={entry.data.description}
+  canonicalPath={`/articles/${entry.slug}/`}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <div class="container article-shell">
+    <!-- 左侧 220px 章节目录 -->
+    <aside class="article-toc-col" aria-label="文章目录" data-pagefind-ignore>
+      <div class="toc-sticky">
+        <div class="toc-title">章节导航</div>
+        <div class="toc-progress"><div class="toc-progress-bar" id="read-progress"></div></div>
+        <ul class="toc-list">
+          {
+            tocHeadings.map((h) => (
+              <li class={`toc-item depth-${h.depth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </aside>
+
+    <!-- 中间 760–820px 正文 -->
+    <article class="article-main">
+      <nav class="breadcrumb" aria-label="面包屑导航" data-pagefind-ignore>
+        <a href="/">首页</a><span>/</span>
+        <a href="/knowledge/">知识库</a><span>/</span>
+        <span>{entry.data.groupLabel}</span>
+      </nav>
+
+      <header class="article-header">
+        <div class="article-badges">
+          <span class="badge badge-aurora">{entry.data.groupLabel}</span>
+          <span class="badge tabular-nums">发布：{entry.data.pubDate}</span>
+          <span class="badge tabular-nums">核对：{entry.data.updatedDate}</span>
+          <span class="badge tabular-nums">约 {entry.data.readingMinutes} 分钟</span>
+        </div>
+        <h1>{entry.data.title}</h1>
+        <p class="article-summary">{entry.data.description}</p>
+      </header>
+
+      <!-- 手机端可折叠目录 -->
+      {
+        tocHeadings.length > 0 && (
+          <details class="mobile-toc">
+            <summary>展开本文目录（{tocHeadings.length} 节）</summary>
+            <ul>
+              {tocHeadings.map((h) => (
+                <li class={`depth-${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+              ))}
+            </ul>
+          </details>
+        )
+      }
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      {
+        entry.data.faq && entry.data.faq.length > 0 && (
+          <section class="article-faq" aria-label="常见问题">
+            <h2>常见问题补充</h2>
+            <div class="faq-stack">
+              {entry.data.faq.map((item) => (
+                <details class="faq-box" open>
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      <div class="article-bottom-nav">
+        <a href="#top" class="btn btn-secondary" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">返回顶部</a>
+        <a href="/knowledge/" class="btn btn-secondary">返回知识库</a>
+      </div>
+    </article>
+
+    <!-- 右侧 260px 动态匹配相关信息 -->
+    <aside class="article-side-col" aria-label="相关品牌与工具" data-pagefind-ignore>
+      {
+        relatedBrands.length > 0 && (
+          <div class="side-card">
+            <h3>本文关联品牌</h3>
+            <div class="side-brand-list">
+              {relatedBrands.map((b) => (
+                <div class="sb-item">
+                  <div class="sb-top">
+                    <a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a>
+                    <span class="badge tabular-nums">#{b.rank}</span>
+                  </div>
+                  <p>{b.tagline}</p>
+                  <div class="sb-links">
+                    <a href={`/brands/${b.slug}/`}>档案</a>
+                    {['A', 'B', 'C', 'D', 'F'].includes(entry.data.group) && (
+                      <AffiliateLink brandId={b.id} label="官网" class="sb-ext" />
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      }
+
+      {
+        isTroubleshooting && (
+          <div class="side-card">
+            <h3>排障与客户端协助</h3>
+            <ul class="side-links">
+              {troubleshootLinks.map((item) => (
+                <li><a href={item.href}>{item.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      {
+        isTechWiki && (
+          <div class="side-card">
+            <h3>相关网络术语词典</h3>
+            <ul class="side-links">
+              {techDictLinks.map((item) => (
+                <li><a href={item.href}>{item.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      {
+        isReviewOrComp && (
+          <div class="side-card">
+            <h3>套餐与横向参考</h3>
+            <ul class="side-links">
+              <li><a href="/prices/">42 档套餐价格数据库</a></li>
+              <li><a href="/comparisons/">品牌横向比较专题</a></li>
+              <li><a href="/compare/">交互式多品牌对比器</a></li>
+            </ul>
+          </div>
+        )
+      }
+
+      {
+        relatedTools.length > 0 && (
+          <div class="side-card">
+            <h3>配套交互工具</h3>
+            <ul class="side-links">
+              {relatedTools.map((t) => (
+                <li><a href={`/tools/${t.slug}/`}>{t.name}</a></li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      <div class="side-card">
+        <h3>延伸阅读</h3>
+        <ul class="side-links">
+          {nextArticles.map((na) => (
+            <li><a href={`/articles/${na.slug}/`}>{na.data.title}</a></li>
+          ))}
+        </ul>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .article-shell {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 800px) 260px;
+    gap: 28px;
+    padding-top: 32px;
+    padding-bottom: 56px;
+    align-items: start;
+  }
+
+  .toc-sticky {
+    position: sticky;
+    top: calc(var(--header-height) + 20px);
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(121, 190, 245, 0.35) rgba(11, 20, 34, 0.5);
+  }
+
+  .toc-sticky::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .toc-sticky::-webkit-scrollbar-track {
+    background: rgba(11, 20, 34, 0.6);
+    border-radius: 4px;
+  }
+
+  .toc-sticky::-webkit-scrollbar-thumb {
+    background: rgba(121, 190, 245, 0.35);
+    border-radius: 4px;
+  }
+
+  .toc-sticky::-webkit-scrollbar-thumb:hover {
+    background: rgba(80, 227, 194, 0.65);
+  }
+
+  .toc-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+
+  .toc-progress {
+    height: 3px;
+    background: var(--surface-3);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .toc-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--accent-aurora);
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .toc-item a {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    line-height: 1.45;
+    padding: 3px 0 3px 8px;
+    border-left: 2px solid transparent;
+  }
+
+  .toc-item.depth-3 a {
+    padding-left: 18px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .toc-item a.is-active,
+  .toc-item a:hover {
+    color: var(--accent-aurora);
+    border-left-color: var(--accent-aurora);
+  }
+
+  .article-header {
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 24px;
+  }
+
+  .article-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .article-header h1 {
+    margin: 0 0 12px;
+    font-size: clamp(24px, 3vw, 32px);
+    line-height: 1.3;
+  }
+
+  .article-summary {
+    margin: 0;
+    font-size: 15.5px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  .mobile-toc {
+    display: none;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+  }
+
+  .mobile-toc summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--accent-aurora);
+  }
+
+  .mobile-toc ul {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+    font-size: 13.5px;
+  }
+
+  .prose {
+    font-size: 17px;
+    line-height: 1.85;
+    color: var(--text-primary);
+    text-autospace: normal;
+  }
+
+  .prose :global(h2),
+  .prose :global(h3) {
+    scroll-margin-top: calc(var(--header-height) + 22px);
+  }
+
+  .prose :global(h2) {
+    margin: 34px 0 14px;
+    font-size: 22px;
+    color: var(--text-primary);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .prose :global(h3) {
+    margin: 24px 0 10px;
+    font-size: 18.5px;
+    color: var(--accent-glacier);
+  }
+
+  .prose :global(p) {
+    margin: 0 0 16px;
+    color: #DCE6F0;
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin: 0 0 18px;
+    padding-left: 22px;
+    color: #DCE6F0;
+  }
+
+  .prose :global(li) {
+    margin-bottom: 6px;
+  }
+
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 14px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    display: block;
+    overflow-x: auto;
+  }
+
+  .prose :global(th),
+  .prose :global(td) {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: left;
+  }
+
+  .prose :global(th) {
+    background: var(--surface-2);
+    color: var(--text-secondary);
+  }
+
+  .prose :global(blockquote) {
+    margin: 18px 0;
+    padding: 12px 16px;
+    border-left: 3px solid var(--accent-aurora);
+    background: rgba(80, 227, 194, 0.06);
+    color: var(--text-secondary);
+  }
+
+  .article-faq {
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .faq-stack {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .faq-box {
+    padding: 12px 16px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+  }
+
+  .faq-box summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .faq-box p {
+    margin: 8px 0 0;
+    font-size: 14.5px;
+    color: var(--text-secondary);
+  }
+
+  .article-bottom-nav {
+    margin-top: 32px;
+    display: flex;
+    gap: 12px;
+  }
+
+  .article-side-col {
+    position: sticky;
+    top: calc(var(--header-height) + 20px);
+    display: grid;
+    gap: 16px;
+  }
+
+  .side-card {
+    padding: 16px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+  }
+
+  .side-card h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    color: var(--accent-aurora);
+  }
+
+  .side-brand-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .sb-item {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .sb-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .sb-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .sb-item p {
+    margin: 5px 0 8px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .sb-links {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  .sb-ext {
+    color: var(--accent-aurora);
+    font-weight: 600;
+  }
+
+  .side-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    font-size: 13.5px;
+  }
+
+  @media (max-width: 1180px) {
+    .article-shell {
+      grid-template-columns: minmax(0, 1fr) 260px;
+    }
+    .article-toc-col {
+      display: none;
+    }
+    .mobile-toc {
+      display: block;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .article-shell {
+      grid-template-columns: 1fr;
+    }
+    .article-side-col {
+      position: static;
+    }
+  }
+</style>
+
+<script>
+  const bar = document.getElementById('read-progress');
+  const articleEl = document.querySelector('.article-main');
+  const tocContainer = document.querySelector<HTMLElement>('.toc-sticky');
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-item a'));
+  const headings = Array.from(document.querySelectorAll<HTMLElement>('.prose h2, .prose h3'));
+
+  if (bar && articleEl) {
+    let lastActiveId = '';
+    const updateScroll = () => {
+      const rect = articleEl.getBoundingClientRect();
+      const total = rect.height - window.innerHeight * 0.5;
+      const pct = total > 0 ? Math.min(100, Math.max(0, ((-rect.top + 80) / total) * 100)) : 0;
+      bar.style.width = `${pct}%`;
+
+      if (headings.length > 0 && tocLinks.length > 0) {
+        let currentId = headings[0].id;
+        for (const h of headings) {
+          if (h.getBoundingClientRect().top <= 130) {
+            currentId = h.id;
+          } else {
+            break;
+          }
+        }
+        if (currentId !== lastActiveId) {
+          lastActiveId = currentId;
+          tocLinks.forEach((a) => {
+            const active = a.getAttribute('href') === `#${currentId}`;
+            a.classList.toggle('is-active', active);
+            if (active && tocContainer) {
+              const linkTop = a.offsetTop;
+              const linkBottom = linkTop + a.offsetHeight;
+              const viewTop = tocContainer.scrollTop;
+              const viewBottom = viewTop + tocContainer.clientHeight;
+              if (linkTop < viewTop + 24) {
+                tocContainer.scrollTop = Math.max(0, linkTop - 24);
+              } else if (linkBottom > viewBottom - 24) {
+                tocContainer.scrollTop = linkBottom - tocContainer.clientHeight + 24;
+              }
+            }
+          });
+        }
+      }
+    };
+    window.addEventListener('scroll', updateScroll, { passive: true });
+    updateScroll();
+  }
+</script>

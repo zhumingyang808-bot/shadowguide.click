@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const articles = await getCollection('articles');
+const comps = articles.filter((a) => a.data.group === 'C').sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="品牌横向比较专题｜同价位、同周期与同流量套餐对比 - 影梯指南"
+  description="8 篇品牌与套餐横向对比分析，覆盖快狸与暮光加速、极连云与光年梯、17–22 元月付及年付比较。"
+  canonicalPath="/comparisons/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>品牌横向比较</span>
+      </nav>
+      <h1>品牌与套餐横向比较专题</h1>
+      <p class="page-lead">针对具体选购分歧展开同口径对比；如需自由勾选 2–4 家品牌对比参数，可使用 <a href="/compare/">交互式多品牌比较器</a>。</p>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom: 56px;">
+    <div class="comp-grid">
+      {
+        comps.map((art) => (
+          <article class="comp-card">
+            <span class="badge badge-glacier tabular-nums">C{String(art.data.order).padStart(2, '0')}</span>
+            <h2><a href={`/articles/${art.slug}/`}>{art.data.title}</a></h2>
+            <p>{art.data.description}</p>
+            <a href={`/articles/${art.slug}/`} class="text-link">阅读完整对比 →</a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 36px 0 24px; }
+  .page-hero h1 { margin: 0 0 10px; }
+  .page-lead { margin: 0; color: var(--text-secondary); }
+  .comp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .comp-card { padding: 20px; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: 10px; }
+  .comp-card h2 { margin: 10px 0 8px; font-size: 18px; }
+  .comp-card p { margin: 0 0 12px; color: var(--text-secondary); font-size: 14px; }
+  @media (max-width: 720px) { .comp-grid { grid-template-columns: 1fr; } }
+</style>

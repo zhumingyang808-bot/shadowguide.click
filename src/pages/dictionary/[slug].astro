@@ -1,0 +1,85 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const terms = await getCollection('dictionary');
+  return terms.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry, allTerms: terms },
+  }));
+}
+
+const { entry, allTerms } = Astro.props;
+const { Content } = await render(entry);
+const related = allTerms.filter((t) => entry.data.relatedTerms.includes(t.slug));
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'DefinedTerm',
+    name: entry.data.term,
+    description: entry.data.description,
+    inDefinedTermSet: 'https://shadowguide.click/dictionary/',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首页', item: 'https://shadowguide.click/' },
+      { '@type': 'ListItem', position: 2, name: '术语词典', item: 'https://shadowguide.click/dictionary/' },
+      { '@type': 'ListItem', position: 3, name: entry.data.term, item: `https://shadowguide.click/dictionary/${entry.slug}/` },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={`${entry.data.title} - 网络术语词典 - 影梯指南`}
+  description={entry.data.description}
+  canonicalPath={`/dictionary/${entry.slug}/`}
+  jsonLd={jsonLd}
+>
+  <article class="container dict-article">
+    <nav class="breadcrumb" aria-label="面包屑导航">
+      <a href="/">首页</a><span>/</span><a href="/dictionary/">术语词典</a><span>/</span><span>{entry.data.term}</span>
+    </nav>
+    <div class="dict-meta">
+      <span class="badge badge-aurora">{entry.data.category}</span>
+      <span class="badge tabular-nums">核对：{entry.data.updatedDate}</span>
+    </div>
+    <h1>{entry.data.title}</h1>
+    <p class="dict-lead">{entry.data.description}</p>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      related.length > 0 && (
+        <div class="related-terms">
+          <h3>关联词条</h3>
+          <div class="rt-list">
+            {related.map((r) => (
+              <a href={`/dictionary/${r.slug}/`} class="badge badge-glacier">{r.data.term}</a>
+            ))}
+          </div>
+        </div>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .dict-article { max-width: 820px; padding-top: 32px; padding-bottom: 56px; }
+  .dict-meta { display: flex; gap: 8px; margin-bottom: 12px; }
+  .dict-article h1 { margin: 0 0 12px; font-size: clamp(24px, 3vw, 32px); }
+  .dict-lead { color: var(--text-secondary); font-size: 16px; margin: 0 0 24px; padding-bottom: 18px; border-bottom: 1px solid var(--border-subtle); }
+  .prose { font-size: 17px; line-height: 1.85; }
+  .prose :global(h2) { margin: 28px 0 12px; font-size: 21px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px; }
+  .prose :global(p) { margin: 0 0 15px; color: #dce6f0; }
+  .prose :global(ul) { margin: 0 0 16px; padding-left: 22px; color: #dce6f0; }
+  .related-terms { margin-top: 32px; padding: 18px; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: 10px; }
+  .related-terms h3 { margin: 0 0 10px; font-size: 16px; }
+  .rt-list { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="auroraGrad" x1="8" y1="54" x2="56" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#79BEF5"/>
+      <stop offset="55%" stop-color="#50E3C2"/>
+      <stop offset="100%" stop-color="#E9B96E"/>
+    </linearGradient>
+  </defs>
+  <!-- Compass outer ring -->
+  <circle cx="32" cy="32" r="27" stroke="url(#auroraGrad)" stroke-width="2.2" stroke-opacity="0.9"/>
+  <circle cx="32" cy="32" r="22" stroke="#79BEF5" stroke-width="1" stroke-opacity="0.3"/>
+  <!-- Mountain & ascending ladder steps -->
+  <path d="M14 44 L26 24 L32 33 L41 18 L50 44 Z" fill="#101E2D" stroke="#50E3C2" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M27 38 L37 38 M29 33 L39 33 M33 28 L41 28" stroke="#50E3C2" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Aurora arc -->
+  <path d="M12 22 C22 12, 40 12, 52 20" stroke="url(#auroraGrad)" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- Polaris star -->
+  <path d="M41 10 L42.3 13.7 L46 15 L42.3 16.3 L41 20 L39.7 16.3 L36 15 L39.7 13.7 Z" fill="#E9B96E"/>
+</svg>

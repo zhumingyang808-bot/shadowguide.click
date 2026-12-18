@@ -1,0 +1,87 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileBottomNav from '../components/MobileBottomNav.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  noindex = false,
+  ogType = 'website',
+  ogImage = '/images/og/og-default.webp',
+  jsonLd,
+} = Astro.props;
+
+const isIndexableEnv = process.env.PUBLIC_INDEXABLE === 'true';
+const shouldNoIndex = !isIndexableEnv || noindex;
+const robotsContent = shouldNoIndex ? 'noindex, nofollow' : 'index, follow';
+
+const siteUrl = 'https://shadowguide.click';
+const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+const canonicalUrl = `${siteUrl}${normalizedPath}`;
+const fullOgImage = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
+
+const ldItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robotsContent} />
+    {!shouldNoIndex && <link rel="canonical" href={canonicalUrl} />}
+    {canonicalPath === '/' && (
+      <link rel="preload" as="image" type="image/avif" href="/images/polar/polar-hero-desktop-1344.avif" media="(min-width: 768px)" fetchpriority="high" />
+    )}
+
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title="影梯指南 RSS" href="/rss.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="影梯指南" />
+    <meta property="og:image" content={fullOgImage} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={fullOgImage} />
+
+    {
+      ldItems.map((schema) => (
+        <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+      ))
+    }
+  </head>
+  <body id="top">
+    <a href="#main-content" class="sr-only">跳至正文内容</a>
+    <Header currentPath={normalizedPath} />
+    <main id="main-content" data-pagefind-body={!shouldNoIndex ? '' : undefined}>
+      <slot />
+    </main>
+    <Footer />
+    <MobileBottomNav currentPath={normalizedPath} />
+  </body>
+</html>

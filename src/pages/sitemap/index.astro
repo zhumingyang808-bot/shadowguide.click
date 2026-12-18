@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS } from '../../data/brands';
+import { TOOLS } from '../../data/tools';
+
+const articles = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+const terms = (await getCollection('dictionary')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="HTML 网站地图｜影梯指南全站栏目与页面索引 - 影梯指南"
+  description="影梯指南完整 HTML 网站地图，快速浏览核心栏目、30 家品牌档案、10 款工具、48 篇文章与 30 个术语词典。"
+  canonicalPath="/sitemap/"
+>
+  <section class="container sitemap-page">
+    <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>网站地图</span></nav>
+    <h1>影梯指南 HTML 网站地图</h1>
+
+    <div class="sm-section">
+      <h2>核心栏目</h2>
+      <ul class="sm-links">
+        <li><a href="/">首页</a></li>
+        <li><a href="/recommend/">梯子推荐</a></li>
+        <li><a href="/ranking/">机场排行榜</a></li>
+        <li><a href="/brands/">品牌数据库</a></li>
+        <li><a href="/reviews/">品牌评测</a></li>
+        <li><a href="/comparisons/">品牌横向比较</a></li>
+        <li><a href="/prices/">套餐价格数据库</a></li>
+        <li><a href="/prices/monthly/">月付套餐</a></li>
+        <li><a href="/prices/annual/">年付套餐</a></li>
+        <li><a href="/prices/one-time/">一次性流量</a></li>
+        <li><a href="/budget/">按预算选择</a></li>
+        <li><a href="/coupons/">优惠码汇总</a></li>
+        <li><a href="/clients/">客户端教程</a></li>
+        <li><a href="/knowledge/">知识库</a></li>
+        <li><a href="/guides/">新手入门</a></li>
+        <li><a href="/dictionary/">术语词典</a></li>
+        <li><a href="/tools/">实用工具</a></li>
+      </ul>
+    </div>
+
+    <div class="sm-section">
+      <h2>30 家品牌档案</h2>
+      <ul class="sm-links">
+        {BRANDS.map((b) => <li><a href={`/brands/${b.slug}/`}>#{b.rank} {b.name}</a></li>)}
+      </ul>
+    </div>
+
+    <div class="sm-section">
+      <h2>10 款实用工具</h2>
+      <ul class="sm-links">
+        {TOOLS.map((t) => <li><a href={`/tools/${t.slug}/`}>{t.name}</a></li>)}
+      </ul>
+    </div>
+
+    <div class="sm-section">
+      <h2>48 篇知识文章</h2>
+      <ul class="sm-links sm-wide">
+        {articles.map((a) => <li><a href={`/articles/${a.slug}/`}>{a.data.title}</a></li>)}
+      </ul>
+    </div>
+
+    <div class="sm-section">
+      <h2>30 个网络术语词典</h2>
+      <ul class="sm-links">
+        {terms.map((t) => <li><a href={`/dictionary/${t.slug}/`}>{t.data.term}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .sitemap-page { padding: 36px 20px 56px; }
+  .sitemap-page h1 { margin: 0 0 24px; }
+  .sm-section { margin-bottom: 32px; }
+  .sm-section h2 { margin: 0 0 12px; font-size: 19px; color: var(--accent-aurora); }
+  .sm-links { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 16px; font-size: 14px; }
+  .sm-wide { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+</style>

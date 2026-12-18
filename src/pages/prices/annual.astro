@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import { BRANDS } from '../../data/brands';
+import { getPlansByCycle } from '../../data/plans';
+import { formatCurrency, formatUnitCost } from '../../lib/pricing';
+
+const annual = getPlansByCycle('annual');
+---
+
+<BaseLayout
+  title="年付机场套餐对比｜实付年费、月均折算与全年流量核算 - 影梯指南"
+  description="对比光年梯 89 元、暮光加速 109 元与快狸森狸 120 元（8折 96 元）等年付套餐的实际付款与月均折算。"
+  canonicalPath="/prices/annual/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><a href="/prices/">套餐价格</a><span>/</span><span>年付套餐</span>
+      </nav>
+      <h1>年付套餐价格与月均折算（{annual.length} 档）</h1>
+      <p class="page-lead">年付套餐同时标明首次实际年付金额与折合月均费用；全年累计可用流量按已确认的 12 个刷新周期估算。</p>
+    </div>
+  </section>
+  <section class="container" style="padding-bottom: 56px;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>品牌</th><th>套餐</th><th>年付原价</th><th>折后参考</th><th>折合月均</th><th>每月流量</th><th>每GB估算</th><th>入口</th></tr>
+        </thead>
+        <tbody>
+          {
+            annual.map((p) => {
+              const b = BRANDS.find((br) => br.id === p.brandId)!;
+              return (
+                <tr>
+                  <td><a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a></td>
+                  <td>{p.name}</td>
+                  <td class="tabular-nums">{formatCurrency(p.price, 0)}/年</td>
+                  <td class="tabular-nums">{p.metrics.discountedPrice ? formatCurrency(p.metrics.discountedPrice, 2) : '—'}</td>
+                  <td class="tabular-nums">{formatCurrency(p.metrics.discountedMonthlyEquivalent ?? p.metrics.monthlyEquivalent, 2)}/月</td>
+                  <td class="tabular-nums">{p.trafficGb} GB/30天</td>
+                  <td class="tabular-nums">{formatUnitCost(p.metrics.discountedCostPerGb ?? p.metrics.costPerGb)}</td>
+                  <td><AffiliateLink brandId={b.id} label="官网" class="btn btn-secondary" /></td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 36px 0 24px; }
+  .page-hero h1 { margin: 0 0 10px; }
+  .page-lead { margin: 0; color: var(--text-secondary); }
+</style>

@@ -1,0 +1,113 @@
+---
+export interface Props {
+  brandId: string;
+  brandName: string;
+  accent?: string;
+  size?: number;
+}
+
+const { brandId, brandName, accent = '#50E3C2', size = 40 } = Astro.props;
+
+// Deterministic geometric variation for brands 07-30
+let hash = 0;
+for (let i = 0; i < brandId.length; i++) {
+  hash = (hash * 37 + brandId.charCodeAt(i) * (i + 3)) >>> 0;
+}
+const variant = hash % 8;
+const rot = (hash % 6) * 30;
+const innerR = 9 + (hash % 4) * 2;
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 48 48"
+  fill="none"
+  role="img"
+  aria-label={`${brandName} 自制识别图形`}
+  class="brand-emblem"
+>
+  <rect x="2" y="2" width="44" height="44" rx="10" fill="#08111D" stroke={accent} stroke-opacity="0.45" stroke-width="1.5" />
+
+  {brandId === 'kuaili' ? (
+    <g>
+      <circle cx="24" cy="24" r="16" fill="#E9B96E" fill-opacity="0.08" />
+      <path d="M12 14 L18 22 L24 20 L30 22 L36 14 L34 28 L24 37 L14 28 Z" fill="#182230" stroke="#E9B96E" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M14 16 L18 21 L15 24 Z M34 16 L30 21 L33 24 Z" fill="#E9B96E" fill-opacity="0.5" />
+      <path d="M18 28 L24 35 L30 28 L24 30 Z" fill="#F0F5FA" fill-opacity="0.88" />
+      <circle cx="19.5" cy="24.5" r="1.4" fill="#E9B96E" />
+      <circle cx="28.5" cy="24.5" r="1.4" fill="#E9B96E" />
+      <circle cx="24" cy="35" r="1.6" fill="#E9B96E" />
+    </g>
+  ) : brandId === 'jilianyun' ? (
+    <g>
+      <path d="M9 28 C14 12, 34 12, 39 24" stroke="#50E3C2" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 2" />
+      <path d="M15 33 H33 C36.2 33 38 30.8 38 28 C38 25.4 36 23.4 33.4 23.2 C32.6 19.8 29.4 17.5 25.8 17.5 C21.8 17.5 18.6 20.2 18 23.8 C14.6 24.1 12 26.8 12 29.8 C12 31.7 13.4 33 15 33 Z" fill="#102536" stroke="#50E3C2" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M11 36 C19 39, 31 39, 38 34" stroke="#79BEF5" stroke-width="1.5" stroke-linecap="round" />
+    </g>
+  ) : brandId === 'guangnianti' ? (
+    <g>
+      <ellipse cx="24" cy="24" rx="16" ry="9" transform="rotate(-24 24 24)" stroke="#79BEF5" stroke-width="1.4" stroke-opacity="0.7" />
+      <path d="M16 35 L16 29 H22 V23 H28 V17 H34" stroke="#50E3C2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M34 10 L35 12.6 L37.6 13.6 L35 14.6 L34 17.2 L33 14.6 L30.4 13.6 L33 12.6 Z" fill="#E9B96E" />
+    </g>
+  ) : brandId === 'dalaoyun' ? (
+    <g>
+      <path d="M24 10 L36 15 V25 C36 32 30.5 36.5 24 39 C17.5 36.5 12 32 12 25 V15 Z" fill="#132238" stroke="#A79BEF" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M17 28 H31 C32.8 28 34 26.6 34 25 C34 23.5 32.8 22.3 31.3 22.2 C30.6 20 28.5 18.6 26.1 18.6 C23.6 18.6 21.5 20.2 21.1 22.5 C18.8 22.7 17 24.4 17 26.4 Z" fill="#A79BEF" fill-opacity="0.22" stroke="#F0F5FA" stroke-width="1.3" />
+    </g>
+  ) : brandId === 'guangsuyun' ? (
+    <g>
+      <path d="M12 14 L22 14 M10 20 L18 20" stroke="#79BEF5" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.7" />
+      <polygon points="27,10 17,25 24,25 21,38 33,21 26,21" fill="#50E3C2" fill-opacity="0.25" stroke="#79BEF5" stroke-width="1.8" stroke-linejoin="round" />
+      <circle cx="35" cy="14" r="1.8" fill="#50E3C2" />
+    </g>
+  ) : brandId === 'muguang' ? (
+    <g>
+      <path d="M15 27 A9 9 0 0 1 33 27" fill="#E9B96E" fill-opacity="0.32" stroke="#E9B96E" stroke-width="1.8" />
+      <path d="M10 27 H38" stroke="#79BEF5" stroke-width="1.8" stroke-linecap="round" />
+      <path d="M14 32 H34 M18 36 H30" stroke="#79BEF5" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.7" />
+      <path d="M12 16 C18 11, 30 11, 36 16" stroke="#A79BEF" stroke-width="1.4" stroke-linecap="round" />
+    </g>
+  ) : variant === 0 ? (
+    <g transform={`rotate(${rot} 24 24)`}>
+      <polygon points={`24,${24 - innerR} ${24 + innerR},24 24,${24 + innerR} ${24 - innerR},24`} fill={accent} fill-opacity="0.18" stroke={accent} stroke-width="1.7" />
+      <circle cx="24" cy="24" r="2.6" fill="#E9B96E" />
+    </g>
+  ) : variant === 1 ? (
+    <g>
+      <polygon points="24,10 36,32 12,32" fill={accent} fill-opacity="0.16" stroke={accent} stroke-width="1.7" stroke-linejoin="round" />
+      <circle cx="24" cy="24" r="4" stroke="#F0F5FA" stroke-width="1.4" />
+    </g>
+  ) : variant === 2 ? (
+    <g>
+      <circle cx="24" cy="24" r={innerR} stroke={accent} stroke-width="1.7" />
+      <path d="M13 24 H35 M24 13 V35" stroke={accent} stroke-opacity="0.55" stroke-width="1.3" />
+    </g>
+  ) : variant === 3 ? (
+    <g>
+      <rect x="13" y="13" width="22" height="22" rx="6" fill={accent} fill-opacity="0.14" stroke={accent} stroke-width="1.7" />
+      <path d="M18 29 L24 18 L30 29" stroke="#F0F5FA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  ) : variant === 4 ? (
+    <g>
+      <path d="M12 29 L20 17 L26 24 L36 14" stroke={accent} stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="36" cy="14" r="2.4" fill="#E9B96E" />
+    </g>
+  ) : variant === 5 ? (
+    <g>
+      <polygon points="24,11 35,17.5 35,30.5 24,37 13,30.5 13,17.5" fill={accent} fill-opacity="0.15" stroke={accent} stroke-width="1.7" />
+      <circle cx="24" cy="24" r="3" fill={accent} />
+    </g>
+  ) : variant === 6 ? (
+    <g>
+      <circle cx="20" cy="24" r="7" stroke={accent} stroke-width="1.7" />
+      <circle cx="28" cy="24" r="7" stroke="#79BEF5" stroke-width="1.7" />
+    </g>
+  ) : (
+    <g>
+      <path d="M13 20 C19 13, 29 13, 35 20 M13 29 C19 22, 29 22, 35 29" stroke={accent} stroke-width="1.8" stroke-linecap="round" />
+      <circle cx="24" cy="34" r="2.2" fill="#E9B96E" />
+    </g>
+  )}
+</svg>

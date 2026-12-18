@@ -1,0 +1,62 @@
+---
+import { getPolarAsset, type PolarSceneKey } from '../data/polarAssets';
+
+export interface Props {
+  scene: PolarSceneKey;
+  alt: string;
+  class?: string;
+  eager?: boolean;
+  sizes?: string;
+}
+
+const { scene, alt, class: className = '', eager = false, sizes = '100vw' } = Astro.props;
+const asset = getPolarAsset(scene);
+const variants = asset.variants ?? [];
+const fallback = variants[variants.length - 1];
+const avifSrcSet = variants.map((v) => `${v.avif} ${v.width}w`).join(', ');
+const webpSrcSet = variants.map((v) => `${v.webp} ${v.width}w`).join(', ');
+---
+
+{
+  asset.available && fallback ? (
+    <picture class={`polar-picture ${className}`}>
+      <source type="image/avif" srcset={avifSrcSet} sizes={sizes} />
+      <source type="image/webp" srcset={webpSrcSet} sizes={sizes} />
+      <img
+        src={fallback.webp}
+        alt={alt}
+        width={fallback.width}
+        height={fallback.height}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding={eager ? 'sync' : 'async'}
+        fetchpriority={eager ? 'high' : 'auto'}
+      />
+    </picture>
+  ) : (
+    <div class={`polar-scene-backdrop ${className}`} role="img" aria-label={alt} data-scene-status="atmospheric-fallback">
+      <slot />
+    </div>
+  )
+}
+
+<style>
+  .polar-picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .polar-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .polar-scene-backdrop {
+    width: 100%;
+    height: 100%;
+    background:
+      radial-gradient(ellipse 80% 60% at 75% 25%, rgba(80, 227, 194, 0.14) 0%, transparent 65%),
+      radial-gradient(ellipse 70% 50% at 20% 75%, rgba(121, 190, 245, 0.12) 0%, transparent 60%),
+      linear-gradient(160deg, #070d16 0%, #0b1422 50%, #101e2d 100%);
+  }
+</style>

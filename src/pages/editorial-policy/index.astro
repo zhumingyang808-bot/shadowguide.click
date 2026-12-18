@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="编辑与信息披露规范｜内容真实性、商业链接标注与前瞻说明 - 影梯指南"
+  description="影梯指南编辑规范说明：区分公开资料、假设计算示例与编辑分析，规范标注商业推广链接属性。"
+  canonicalPath="/editorial-policy/"
+>
+  <article class="container policy-doc">
+    <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>编辑与披露规范</span></nav>
+    <h1>编辑与信息披露规范</h1>
+    <ul>
+      <li><strong>区分信息来源</strong>：明确区分品牌公开套餐参数、假设计算示例与编辑对比分析，不虚构用户评论、评分或测速数值。</li>
+      <li><strong>2027 跨年内容口径</strong>：涉及 2027 年度的选购建议均定位为跨年规划与选购前瞻，不将尚未发生的产品变化描述为既定事实。</li>
+      <li><strong>商业外链规范</strong>：全站所有外部注册、购买及推广链接统一使用 <code>rel="sponsored nofollow noopener noreferrer"</code>，普通技术参考链接不滥用 <code>sponsored</code>。</li>
+    </ul>
+  </article>
+</BaseLayout>
+
+<style>
+  .policy-doc { max-width: 820px; padding: 36px 20px 56px; line-height: 1.8; }
+  .policy-doc h1 { margin: 0 0 16px; }
+  .policy-doc li { color: var(--text-secondary); margin-bottom: 10px; }
+</style>

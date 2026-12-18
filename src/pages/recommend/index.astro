@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import { BRANDS } from '../../data/brands';
+import { getPlansByBrand } from '../../data/plans';
+import { getCouponByBrand } from '../../data/coupons';
+import { formatCurrency } from '../../lib/pricing';
+
+const topSix = BRANDS.filter((b) => b.isTopSix);
+---
+
+<BaseLayout
+  title="梯子推荐选择方法｜按场景、预算与周期匹配合适机场 - 影梯指南"
+  description="不依赖单一榜单口号，影梯指南从使用频率、设备数量、线路协议与预算区间出发，梳理 2026–2027 年选择网络服务的清晰步骤。"
+  canonicalPath="/recommend/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>梯子推荐</span>
+      </nav>
+      <h1>梯子推荐与选择方法：先定使用场景，再看套餐口径</h1>
+      <p class="page-lead">
+        不同用户对流量、晚高峰承载和客户端的要求差异很大。本页提供清晰的决策路径，并将前六名主推服务商按核心适用场景拆解。
+      </p>
+    </div>
+  </section>
+
+  <section class="container rec-section">
+    <h2>一、四步决策法</h2>
+    <div class="steps-grid">
+      <div class="step-card">
+        <span class="step-no tabular-nums">01</span>
+        <h3>先估算月度流量</h3>
+        <p>日常网页与 AI 工具通常 30–80GB/月即可满足；高频高清视频建议看 150GB 以上，可使用 <a href="/tools/monthly-traffic-estimator/">月度流量估算器</a>。</p>
+      </div>
+      <div class="step-card">
+        <span class="step-no tabular-nums">02</span>
+        <h3>选定付款周期</h3>
+        <p>初次体验优先月付；长期轻量用户可评估百元级年付；低频备用建议看一次性流量包，避免月度浪费。</p>
+      </div>
+      <div class="step-card">
+        <span class="step-no tabular-nums">03</span>
+        <h3>核对倍率与设备限制</h3>
+        <p>100GB 标称流量若遇到 2x 倍率节点，实际仅相当于 50GB。确认设备数是否够多终端同时在线。</p>
+      </div>
+      <div class="step-card">
+        <span class="step-no tabular-nums">04</span>
+        <h3>确认优惠码与结算规则</h3>
+        <p>结算前核对优惠码（如快狸 kl888）是否适用于目标套餐，避免将周期折扣误用到一次性商品上。</p>
+      </div>
+    </div>
+
+    <h2 style="margin-top: 40px;">二、重点推荐品牌场景对照</h2>
+    <div class="rec-list">
+      {
+        topSix.map((b) => {
+          const plans = getPlansByBrand(b.id);
+          const coupon = getCouponByBrand(b.id);
+          return (
+            <article class="rec-row">
+              <div>
+                <div class="rec-head">
+                  <span class="badge badge-aurora tabular-nums">0{b.rank}</span>
+                  <h3><a href={`/brands/${b.slug}/`}>{b.name}</a></h3>
+                  {coupon?.code && <span class="badge badge-amber">码 {coupon.code}</span>}
+                </div>
+                <p>{b.tagline}</p>
+                <p class="rec-plans">
+                  收录 {plans.length} 档套餐，入门参考 {formatCurrency(plans[0].price, plans[0].price % 1 === 0 ? 0 : 2)}
+                </p>
+              </div>
+              <div class="rec-btns">
+                <AffiliateLink brandId={b.id} label="前往官网" class="btn btn-primary" />
+                <a href={`/brands/${b.slug}/`} class="btn btn-secondary">完整档案</a>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 36px 0 24px; }
+  .page-hero h1 { margin: 0 0 10px; font-size: clamp(24px, 3vw, 34px); }
+  .page-lead { margin: 0; color: var(--text-secondary); max-width: 780px; }
+  .rec-section { padding-bottom: 56px; }
+  .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 14px; }
+  .step-card { padding: 18px; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: 10px; }
+  .step-no { color: var(--accent-aurora); font-weight: 800; font-size: 18px; }
+  .step-card h3 { margin: 8px 0; font-size: 16px; }
+  .step-card p { margin: 0; font-size: 13.5px; color: var(--text-secondary); }
+  .rec-list { display: grid; gap: 12px; margin-top: 14px; }
+  .rec-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: 10px; }
+  .rec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .rec-head h3 { margin: 0; font-size: 18px; }
+  .rec-row p { margin: 0; color: var(--text-secondary); font-size: 14px; }
+  .rec-plans { margin-top: 4px !important; color: var(--text-muted) !important; font-size: 13px !important; }
+  .rec-btns { display: flex; gap: 8px; }
+  @media (max-width: 900px) { .steps-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .steps-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import BrandEmblem from '../../components/BrandEmblem.astro';
+import { BRANDS } from '../../data/brands';
+import { PLANS } from '../../data/plans';
+import { getCouponByBrand } from '../../data/coupons';
+import { formatCurrency } from '../../lib/pricing';
+---
+
+<BaseLayout
+  title="30家机场品牌数据库｜协议、套餐与优惠码档案库 - 影梯指南"
+  description="影梯指南品牌数据库汇总 30 家服务商的独立档案，包含原始注册入口、优惠码、套餐周期、线路类型与核对日期。"
+  canonicalPath="/brands/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>品牌数据库</span>
+      </nav>
+      <h1>30 家机场品牌数据库</h1>
+      <p class="page-lead">
+        每家品牌均建有独立档案页，记录原始注册入口、公开套餐、优惠码及核对日期。品牌左侧图形为影梯指南自制识别图形，非品牌官方注册商标。
+      </p>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom: 56px;">
+    <div class="brands-grid">
+      {
+        BRANDS.map((b) => {
+          const bPlans = PLANS.filter((p) => p.brandId === b.id);
+          const coupon = getCouponByBrand(b.id);
+          const firstPlan = bPlans[0];
+          return (
+            <article class="brand-card">
+              <div class="bc-head">
+                <BrandEmblem brandId={b.id} brandName={b.name} accent={b.emblemAccent} size={40} />
+                <div>
+                  <div class="bc-title-row">
+                    <h2><a href={`/brands/${b.slug}/`}>{b.name}</a></h2>
+                    <span class="badge tabular-nums">#{String(b.rank).padStart(2, '0')}</span>
+                  </div>
+                  <span class="bc-sub">{b.lineTypes.join(' · ')}</span>
+                </div>
+              </div>
+              <p class="bc-desc">{b.tagline}</p>
+              <div class="bc-meta">
+                <span>收录套餐：<strong class="tabular-nums">{bPlans.length} 档</strong></span>
+                {firstPlan && (
+                  <span>入门价格：<strong class="tabular-nums">{formatCurrency(firstPlan.price, firstPlan.price % 1 === 0 ? 0 : 2)}{firstPlan.cycle === 'monthly' ? '/月' : firstPlan.cycle === 'annual' ? '/年' : '/一次性'}</strong></span>
+                )}
+                <span>优惠码：<strong>{coupon?.code ?? '暂无'}</strong></span>
+              </div>
+              <div class="bc-actions">
+                <a href={`/brands/${b.slug}/`} class="btn btn-secondary">查看档案</a>
+                <AffiliateLink brandId={b.id} label="前往官网" class="btn btn-primary" />
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: 36px 0 24px;
+  }
+  .page-hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(26px, 3vw, 34px);
+  }
+  .page-lead {
+    margin: 0;
+    color: var(--text-secondary);
+    max-width: 780px;
+  }
+  .brands-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .brand-card {
+    padding: 18px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .bc-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .bc-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bc-title-row h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+  .bc-title-row h2 a {
+    color: var(--text-primary);
+  }
+  .bc-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .bc-desc {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    flex: 1;
+  }
+  .bc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    padding-top: 8px;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .bc-meta strong {
+    color: var(--text-primary);
+  }
+  .bc-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .bc-actions .btn {
+    flex: 1;
+  }
+  @media (max-width: 960px) {
+    .brands-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 600px) {
+    .brands-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

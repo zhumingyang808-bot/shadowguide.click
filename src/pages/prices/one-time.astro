@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import { BRANDS } from '../../data/brands';
+import { getPlansByCycle } from '../../data/plans';
+import { formatCurrency, formatUnitCost } from '../../lib/pricing';
+
+const onetime = getPlansByCycle('one-time');
+---
+
+<BaseLayout
+  title="一次性不限时流量包汇总｜按需消耗与每GB成本对照 - 影梯指南"
+  description="整理快狸狸王、极连云、大佬云、光速云、U1S1 与灵猫等一次性不限时流量套餐的总价、总流量与每GB成本。"
+  canonicalPath="/prices/one-time/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><a href="/prices/">套餐价格</a><span>/</span><span>一次性不限时</span>
+      </nav>
+      <h1>一次性不限时流量包汇总（{onetime.length} 档）</h1>
+      <p class="page-lead">一次性流量包不按月重置，适合低频使用或作为备用节点。请留意每 GB 成本以及具体服务期限说明。</p>
+    </div>
+  </section>
+  <section class="container" style="padding-bottom: 56px;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>品牌</th><th>套餐</th><th>一次性金额</th><th>总流量</th><th>每GB成本</th><th>备注</th><th>入口</th></tr>
+        </thead>
+        <tbody>
+          {
+            onetime.map((p) => {
+              const b = BRANDS.find((br) => br.id === p.brandId)!;
+              return (
+                <tr>
+                  <td><a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a></td>
+                  <td>{p.name}</td>
+                  <td class="tabular-nums">{formatCurrency(p.price, 0)}</td>
+                  <td class="tabular-nums">{p.trafficGb ? `${p.trafficGb} GB` : '暂未公布'}</td>
+                  <td class="tabular-nums">{formatUnitCost(p.metrics.costPerGb)}</td>
+                  <td>{p.notes ?? p.refreshRule}</td>
+                  <td><AffiliateLink brandId={b.id} label="官网" class="btn btn-secondary" /></td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 36px 0 24px; }
+  .page-hero h1 { margin: 0 0 10px; }
+  .page-lead { margin: 0; color: var(--text-secondary); }
+</style>

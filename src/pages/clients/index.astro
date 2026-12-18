@@ -1,0 +1,71 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const articles = await getCollection('articles');
+const clientArticles = articles.filter((a) => a.data.group === 'F' || a.data.group === 'G').sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="代理客户端教程中心｜Windows、macOS、iOS、Android 与 403 排障 - 影梯指南"
+  description="梳理各平台主流代理客户端（Clash Verge Rev、Mihomo、sing-box、Shadowrocket）的图形界面、内核区别、订阅导入与常见故障排查。"
+  canonicalPath="/clients/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>客户端教程</span>
+      </nav>
+      <h1>多平台客户端与排障中心</h1>
+      <p class="page-lead">区分图形界面（GUI）、代理内核（Core）与服务商定制客户端，遵循官方发布渠道原则。</p>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom: 56px;">
+    <div class="platform-grid">
+      <div id="windows" class="plat-box">
+        <h2>Windows 平台</h2>
+        <p>常见组合为 Clash Verge Rev（基于 Mihomo 内核）或 sing-box 图形客户端，支持 TUN 虚拟网卡与系统代理两种模式。</p>
+      </div>
+      <div id="macos" class="plat-box">
+        <h2>macOS 平台</h2>
+        <p>区分 Apple Silicon 与 Intel 架构安装包，重点关注系统网络扩展权限、本地回环端口占用与终端环境变量设置。</p>
+      </div>
+      <div id="ios" class="plat-box">
+        <h2>iOS / iPadOS</h2>
+        <p>以 Shadowrocket 等独立工具为主，依赖外区 App Store 账号下载，重点注意后台规则分流与网络切换重连。</p>
+      </div>
+      <div id="android" class="plat-box">
+        <h2>Android 平台</h2>
+        <p>需结合电池优化白名单与 VPN 保活设置，避免系统息屏后后台连接被强行回收。</p>
+      </div>
+    </div>
+
+    <h2 style="margin-top: 36px;">客户端与故障排查专题文章</h2>
+    <div class="client-art-list">
+      {
+        clientArticles.map((art) => (
+          <a href={`/articles/${art.slug}/`} class="ca-row">
+            <span class="badge">{art.data.groupLabel}</span>
+            <strong>{art.data.title}</strong>
+            <span class="tabular-nums">{art.data.readingMinutes} 分钟</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 36px 0 24px; }
+  .page-hero h1 { margin: 0 0 10px; }
+  .page-lead { margin: 0; color: var(--text-secondary); }
+  .platform-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .plat-box { padding: 20px; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: 10px; }
+  .plat-box h2 { margin: 0 0 8px; font-size: 18px; color: var(--accent-aurora); }
+  .plat-box p { margin: 0; color: var(--text-secondary); font-size: 14px; }
+  .client-art-list { display: grid; gap: 10px; margin-top: 14px; }
+  .ca-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: 8px; color: var(--text-primary); }
+  .ca-row:hover { border-color: var(--accent-aurora); }
+  @media (max-width: 720px) { .platform-grid { grid-template-columns: 1fr; } }
+</style>

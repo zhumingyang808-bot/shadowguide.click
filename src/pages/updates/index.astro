@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="更新记录｜影梯指南数据核对与内容发布日志 - 影梯指南"
+  description="记录影梯指南的品牌核对日期、套餐变更修正与栏目上线情况。"
+  canonicalPath="/updates/"
+>
+  <article class="container policy-doc">
+    <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>更新记录</span></nav>
+    <h1>站点更新记录</h1>
+    <ul class="log-list">
+      <li>
+        <strong class="tabular-nums">2026-12-17</strong>
+        <p>完成影梯指南（shadowguide.click）全站建设：上线 30 家品牌档案、42 档套餐数据库、48 篇原创知识指南、30 个网络术语词典与 10 款交互核算工具。</p>
+      </li>
+      <li>
+        <strong class="tabular-nums">2026-12-09</strong>
+        <p>完成全部 30 家品牌原始资料核对：移除快狸已下架的 15 元月狸套餐；确认小狸、灵狸、天狸、森狸及狸王口径；核实暮光加速基础/标准月付与 109 元轻量年付口径。</p>
+      </li>
+    </ul>
+  </article>
+</BaseLayout>
+
+<style>
+  .policy-doc { max-width: 820px; padding: 36px 20px 56px; line-height: 1.8; }
+  .policy-doc h1 { margin: 0 0 16px; }
+  .log-list { list-style: none; padding: 0; display: grid; gap: 16px; }
+  .log-list li { padding: 16px; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: 8px; }
+  .log-list strong { color: var(--accent-aurora); }
+  .log-list p { margin: 6px 0 0; color: var(--text-secondary); }
+</style>

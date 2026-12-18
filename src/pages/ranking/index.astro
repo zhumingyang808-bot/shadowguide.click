@@ -1,0 +1,283 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import BrandEmblem from '../../components/BrandEmblem.astro';
+import { BRANDS } from '../../data/brands';
+import { PLANS } from '../../data/plans';
+import { getCouponByBrand } from '../../data/coupons';
+import { formatCurrency, formatUnitCost } from '../../lib/pricing';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2026–2027 影梯指南 30 家机场推荐排行榜',
+  numberOfItems: BRANDS.length,
+  itemListElement: BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.rank,
+    name: b.name,
+    url: `https://shadowguide.click/brands/${b.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="2026–2027 机场排行榜｜30家服务商完整排序与套餐对照 - 影梯指南"
+  description="影梯指南完整收录 30 家网络服务商，前六名锁定编辑推荐序位，支持按协议、周期与优惠码核对详情，所有商业入口均保留原始注册地址与邀请码。"
+  canonicalPath="/ranking/"
+  jsonLd={jsonLd}
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>机场排行榜</span>
+      </nav>
+      <h1>2026–2027 机场排行榜（30 家完整名录）</h1>
+      <p class="page-lead">
+        前六名（快狸、极连云、光年梯、大佬云、光速云、暮光加速）按本站编辑推荐序位呈现；其余 24 家按收录清单顺序展示。页面内所有入门价格、流量额度与优惠码均读取自统一数据库，未知流量不参与单价排序。
+      </p>
+
+      <div class="filter-bar" role="region" aria-label="榜单筛选">
+        <button type="button" class="filter-btn is-active" data-filter="all">全部 30 家</button>
+        <button type="button" class="filter-btn" data-filter="top6">核心前六名</button>
+        <button type="button" class="filter-btn" data-filter="coupon">有优惠码</button>
+        <button type="button" class="filter-btn" data-filter="onetime">含一次性流量包</button>
+        <button type="button" class="filter-btn" data-filter="annual">含年付方案</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom: 48px;">
+    <div class="ranking-stack" id="ranking-list">
+      {
+        BRANDS.map((brand) => {
+          const brandPlans = PLANS.filter((p) => p.brandId === brand.id);
+          const entry = brandPlans[0];
+          const coupon = getCouponByBrand(brand.id);
+          const hasOneTime = brandPlans.some((p) => p.cycle === 'one-time');
+          const hasAnnual = brandPlans.some((p) => p.cycle === 'annual');
+          const isFirst = brand.rank === 1;
+          const cycleSuffix = entry?.cycle === 'monthly' ? '/月' : entry?.cycle === 'annual' ? '/年' : '/一次性';
+          return (
+            <article
+              class={`rank-card ${isFirst ? 'is-rank-first' : brand.isTopSix ? 'is-top-six' : ''}`}
+              data-top6={String(brand.isTopSix)}
+              data-coupon={String(Boolean(coupon?.code))}
+              data-onetime={String(hasOneTime)}
+              data-annual={String(hasAnnual)}
+            >
+              <div class="rc-left">
+                <span class="rc-pos tabular-nums">#{String(brand.rank).padStart(2, '0')}</span>
+                <BrandEmblem brandId={brand.id} brandName={brand.name} accent={brand.emblemAccent} size={42} />
+                <div>
+                  <div class="rc-title">
+                    <h2><a href={`/brands/${brand.slug}/`}>{brand.name}</a></h2>
+                    {isFirst ? <span class="badge badge-amber">编辑精选</span> : brand.isTopSix && <span class="badge badge-aurora">重点推荐</span>}
+                    {coupon?.code && (
+                      <button type="button" class="badge badge-amber tabular-nums copy-pill" data-copy-code={coupon.code} title="点击复制优惠码">
+                        优惠码 {coupon.code}
+                      </button>
+                    )}
+                  </div>
+                  <p class="rc-desc">{brand.tagline}</p>
+                </div>
+              </div>
+
+              <div class="rc-mid">
+                {entry && (
+                  <div class="rc-stat">
+                    <span>入门价格</span>
+                    {entry.metrics.discountedPrice !== null ? (
+                      <>
+                        <strong class="tabular-nums" style="color: var(--accent-amber);">
+                          折后 {formatCurrency(entry.metrics.discountedPrice, 2)}{cycleSuffix}
+                        </strong>
+                        <span class="tabular-nums">原价 {formatCurrency(entry.price, 0)}{cycleSuffix}</span>
+                      </>
+                    ) : (
+                      <strong class="tabular-nums">
+                        {formatCurrency(entry.price, entry.price % 1 === 0 ? 0 : 2)}{cycleSuffix}
+                      </strong>
+                    )}
+                  </div>
+                )}
+                {entry && (
+                  <div class="rc-stat">
+                    <span>流量 / 单价</span>
+                    <strong class="tabular-nums">
+                      {entry.trafficGb ? `${entry.trafficGb} GB` : '暂未公布'} · {formatUnitCost(entry.metrics.discountedCostPerGb ?? entry.metrics.costPerGb)}
+                    </strong>
+                    {entry.metrics.discountedCostPerGb !== null && (
+                      <span class="tabular-nums">原 {formatUnitCost(entry.metrics.costPerGb)}</span>
+                    )}
+                  </div>
+                )}
+                <div class="rc-stat">
+                  <span>线路 / 协议</span>
+                  <strong>{brand.lineTypes[0]} · {brand.protocols[0]}</strong>
+                </div>
+              </div>
+
+              <div class="rc-actions">
+                <AffiliateLink brandId={brand.id} label="前往官网" class="btn btn-primary" />
+                <a href={`/brands/${brand.slug}/`} class="btn btn-secondary">品牌档案</a>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: 36px 0 24px;
+    background: radial-gradient(ellipse at 70% 10%, rgba(80, 227, 194, 0.1), transparent 60%);
+  }
+  .page-hero h1 {
+    margin: 0 0 12px;
+    font-size: clamp(26px, 3vw, 36px);
+  }
+  .page-lead {
+    margin: 0 0 22px;
+    color: var(--text-secondary);
+    max-width: 820px;
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter-btn {
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-1);
+    color: var(--text-secondary);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .filter-btn.is-active {
+    background: var(--accent-aurora);
+    color: #06141b;
+    border-color: var(--accent-aurora);
+  }
+  .ranking-stack {
+    display: grid;
+    gap: 12px;
+  }
+  .rank-card {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr auto;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 20px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+  .rank-card.is-rank-first {
+    border-color: rgba(233, 185, 110, 0.45);
+    background: linear-gradient(90deg, rgba(233, 185, 110, 0.08) 0%, var(--surface-1) 48%);
+  }
+  .copy-pill { cursor: pointer; }
+  .rank-card.is-top-six {
+    border-color: rgba(80, 227, 194, 0.3);
+    background: linear-gradient(90deg, rgba(80, 227, 194, 0.05) 0%, var(--surface-1) 45%);
+  }
+  .rc-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .rc-pos {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent-amber);
+    min-width: 34px;
+    padding-top: 4px;
+  }
+  .rc-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .rc-title h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+  .rc-title h2 a {
+    color: var(--text-primary);
+  }
+  .rc-desc {
+    margin: 5px 0 0;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+  .rc-mid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .rc-stat {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+  }
+  .rc-stat span {
+    color: var(--text-muted);
+    font-size: 11.5px;
+  }
+  .rc-actions {
+    display: flex;
+    gap: 8px;
+  }
+  @media (max-width: 960px) {
+    .rank-card {
+      grid-template-columns: 1fr;
+    }
+    .rc-mid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+  const cards = document.querySelectorAll<HTMLElement>('.rank-card');
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter;
+      btns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      cards.forEach((card) => {
+        if (f === 'all') {
+          card.style.display = '';
+        } else if (f === 'top6') {
+          card.style.display = card.dataset.top6 === 'true' ? '' : 'none';
+        } else if (f === 'coupon') {
+          card.style.display = card.dataset.coupon === 'true' ? '' : 'none';
+        } else if (f === 'onetime') {
+          card.style.display = card.dataset.onetime === 'true' ? '' : 'none';
+        } else if (f === 'annual') {
+          card.style.display = card.dataset.annual === 'true' ? '' : 'none';
+        }
+      });
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-code]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.dataset.copyCode;
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        const orig = btn.textContent;
+        btn.textContent = `已复制 ${code}`;
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      } catch {}
+    });
+  });
+</script>

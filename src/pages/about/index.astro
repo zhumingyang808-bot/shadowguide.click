@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="关于影梯指南｜定位、收录原则与网站说明 - 影梯指南"
+  description="了解影梯指南（shadowguide.click）的建站目的、内容覆盖范围与数据核对方式。"
+  canonicalPath="/about/"
+>
+  <article class="container policy-doc">
+    <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>关于本站</span></nav>
+    <h1>关于影梯指南</h1>
+    <p>影梯指南（shadowguide.click）是一个面向中文用户的独立网络服务信息整理与知识指南站点，专注机场套餐价格研究、品牌参数档案、客户端配置教程与网络技术术语解析。</p>
+    <h2>本站提供什么</h2>
+    <ul>
+      <li><strong>30 家品牌与 42 档套餐数据库</strong>：统一按月付、年付、一次性口径核算每 GB 参考成本，未知流量保持待公布状态，不参与单价排序。</li>
+      <li><strong>48 篇原创深度指南与 30 个技术词典</strong>：覆盖选购方法、晚高峰稳定性判断、IPLC/IEPL/VLESS 原理与 403 排障步骤。</li>
+      <li><strong>10 款实用交互核算工具</strong>：所有计算均在浏览器本地完成，支持边界校验与口径说明。</li>
+    </ul>
+    <h2>商业披露</h2>
+    <p>本站部分品牌官网入口包含合作推广或邀请码参数，全部商业推广链接均统一标注 <code>target="_blank" rel="sponsored nofollow noopener noreferrer"</code>，以明确区分编辑参考内容与商业跳转入口。</p>
+  </article>
+</BaseLayout>
+
+<style>
+  .policy-doc { max-width: 820px; padding: 36px 20px 56px; line-height: 1.8; }
+  .policy-doc h1 { margin: 0 0 16px; }
+  .policy-doc h2 { margin: 28px 0 10px; font-size: 20px; }
+  .policy-doc p, .policy-doc li { color: var(--text-secondary); }
+</style>

@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TOOLS } from '../../data/tools';
+---
+
+<BaseLayout
+  title="极地工具研究室｜10款机场费用计算、流量换算与品牌筛选工具 - 影梯指南"
+  description="提供每GB费用计算器、实际使用流量成本、月付年付对比、流量倍率换算、带宽下载耗时、多品牌预算筛选与横向比较等10款真实交互工具。"
+  canonicalPath="/tools/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>实用工具</span>
+      </nav>
+      <h1>冰川工具研究室（10 款实用核算工具）</h1>
+      <p class="page-lead">所有工具均基于统一计费模块运算，严格区分原价、折扣参考价、月均折算与未知流量口径。</p>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom: 56px;">
+    <div class="tools-grid">
+      {
+        TOOLS.map((t) => (
+          <a href={`/tools/${t.slug}/`} class="tool-card">
+            <div class="tc-top">
+              <span class="badge badge-aurora">{t.category}</span>
+              <span class="tabular-nums tc-no">#{String(t.order).padStart(2, '0')}</span>
+            </div>
+            <h2>{t.name}</h2>
+            <p>{t.shortDesc}</p>
+            <div class="tc-formula">{t.formulaNote}</div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 36px 0 24px; }
+  .page-hero h1 { margin: 0 0 10px; }
+  .page-lead { margin: 0; color: var(--text-secondary); }
+  .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .tool-card { padding: 20px; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--text-primary); display: flex; flex-direction: column; gap: 10px; }
+  .tool-card:hover { border-color: var(--accent-aurora); }
+  .tc-top { display: flex; justify-content: space-between; align-items: center; }
+  .tc-no { font-size: 12px; color: var(--text-muted); }
+  .tool-card h2 { margin: 0; font-size: 19px; }
+  .tool-card p { margin: 0; color: var(--text-secondary); font-size: 14px; }
+  .tc-formula { font-size: 12.5px; color: var(--text-muted); padding-top: 8px; border-top: 1px solid var(--border-subtle); }
+  @media (max-width: 720px) { .tools-grid { grid-template-columns: 1fr; } }
+</style>

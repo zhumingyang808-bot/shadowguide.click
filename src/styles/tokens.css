@@ -1,0 +1,38 @@
+:root {
+  /* Core Midnight Polar Palette */
+  --bg-abyss: #070D16;
+  --bg-deep: #0B1422;
+  --bg-polar: #101E2D;
+
+  /* Content Layers */
+  --surface-1: #132334;
+  --surface-2: #172C3D;
+  --surface-3: #1B3243;
+
+  /* Accents */
+  --accent-aurora: #50E3C2;
+  --accent-glacier: #79BEF5;
+  --accent-violet: #A79BEF;
+  --accent-amber: #E9B96E;
+
+  /* Typography */
+  --text-primary: #F0F5FA;
+  --text-secondary: #B5C6D5;
+  --text-muted: #91A8BA;
+
+  /* Borders & Hairlines */
+  --border-subtle: rgba(155, 193, 220, 0.15);
+  --border-strong: rgba(155, 193, 220, 0.28);
+  --border-aurora: rgba(80, 227, 194, 0.38);
+
+  /* Fonts */
+  --font-sans: system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+
+  /* Layout */
+  --container-max: 1280px;
+  --header-height: 72px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}

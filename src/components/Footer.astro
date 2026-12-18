@@ -1,0 +1,185 @@
+---
+import PolarScene from './PolarScene.astro';
+---
+
+<footer class="site-footer">
+  <div class="footer-lighthouse-banner" aria-hidden="true">
+    <PolarScene scene="polar-footer" alt="冰川灯塔夜景与峡湾倒影" class="footer-scene" />
+    <div class="footer-banner-fade"></div>
+  </div>
+
+  <div class="footer-body">
+    <div class="container footer-grid">
+      <div class="footer-col-brand">
+        <a href="/" class="footer-logo">
+          <img src="/logo-dark.svg" alt="影梯指南" width="160" height="40" />
+        </a>
+        <p class="footer-slogan">看清线路，选对梯子。</p>
+        <p class="footer-desc">
+          影梯指南是专注中文用户的机场评测、套餐价格数据库、网络技术百科与客户端使用指南平台。页面价格与优惠规则均基于公开资料整理与定期核对，商业推广入口均已标明属性。
+        </p>
+      </div>
+
+      <div class="footer-col-links">
+        <h2 class="footer-heading">导航与服务对比</h2>
+        <ul>
+          <li><a href="/recommend/">梯子推荐指南</a></li>
+          <li><a href="/ranking/">机场排行榜</a></li>
+          <li><a href="/brands/">30家品牌数据库</a></li>
+          <li><a href="/prices/">套餐价格数据库</a></li>
+          <li><a href="/compare/">品牌横向比较</a></li>
+          <li><a href="/clients/">客户端教程中心</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col-links">
+        <h2 class="footer-heading">知识、工具与规范</h2>
+        <ul>
+          <li><a href="/knowledge/">极夜网络知识库</a></li>
+          <li><a href="/dictionary/">网络术语词典</a></li>
+          <li><a href="/tools/">极地工具研究室</a></li>
+          <li><a href="/methodology/">评测与收录方法</a></li>
+          <li><a href="/editorial-policy/">编辑与披露规范</a></li>
+          <li><a href="/updates/">真实更新记录</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p class="copyright">© 2026 影梯指南 (shadowguide.click)</p>
+      <nav class="footer-legal" aria-label="站点政策与地图">
+        <a href="/about/">关于本站</a>
+        <a href="/privacy/">隐私政策</a>
+        <a href="/terms/">使用条款</a>
+        <a href="/disclaimer/">免责声明</a>
+        <a href="/corrections/">信息纠错</a>
+        <a href="/updates/">更新记录</a>
+        <a href="/sitemap/">网站地图</a>
+        <a href="/rss.xml">RSS</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 64px;
+    background: var(--bg-abyss);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .footer-lighthouse-banner {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    overflow: hidden;
+    background: #070d16;
+  }
+
+  .footer-scene {
+    width: 100%;
+    height: 100%;
+    opacity: 0.85;
+  }
+
+  .footer-banner-fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(7, 13, 22, 0.35) 0%, rgba(7, 13, 22, 0.15) 45%, #070d16 100%);
+  }
+
+  .footer-body {
+    background: #070d16;
+    padding: 36px 0 28px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 40px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .footer-slogan {
+    margin: 12px 0 8px;
+    color: var(--accent-aurora);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .footer-desc {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    line-height: 1.7;
+    max-width: 420px;
+  }
+
+  .footer-heading {
+    margin: 0 0 14px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.04em;
+  }
+
+  .footer-col-links ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 9px;
+  }
+
+  .footer-col-links a {
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+
+  .footer-col-links a:hover {
+    color: var(--accent-aurora);
+  }
+
+  .footer-bottom {
+    padding-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .copyright {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 13px;
+  }
+
+  .footer-legal a {
+    color: var(--text-muted);
+    padding: 6px 4px;
+    display: inline-block;
+  }
+
+  .footer-legal a:hover {
+    color: var(--accent-aurora);
+  }
+
+  @media (max-width: 820px) {
+    .footer-lighthouse-banner {
+      height: 150px;
+    }
+    .footer-grid {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+  }
+</style>

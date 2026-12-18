@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const terms = (await getCollection('dictionary')).sort((a, b) => a.data.order - b.data.order);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  name: '影梯指南网络术语词典',
+  url: 'https://shadowguide.click/dictionary/',
+};
+---
+
+<BaseLayout
+  title="网络术语词典｜30个机场专线、协议与传输指标词条 - 影梯指南"
+  description="完整收录 30 个代理与网络核心术语词条，涵盖 IPLC、IEPL、BGP、VLESS、Trojan、TUN、流量倍率与延迟抖动。"
+  canonicalPath="/dictionary/"
+  jsonLd={jsonLd}
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>术语词典</span>
+      </nav>
+      <h1>极夜网络术语词典（{terms.length} 个词条）</h1>
+      <p class="page-lead">点击任意词条查看概念解释、工作原理、与近似概念的区别及常见误区。</p>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom: 56px;">
+    <div class="dict-grid">
+      {
+        terms.map((t) => (
+          <a href={`/dictionary/${t.slug}/`} class="dict-card">
+            <div class="dc-head">
+              <span class="badge badge-glacier">{t.data.category}</span>
+              <span class="tabular-nums dc-no">#{String(t.data.order).padStart(2, '0')}</span>
+            </div>
+            <h2>{t.data.term}</h2>
+            <p>{t.data.description}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero { padding: 36px 0 24px; }
+  .page-hero h1 { margin: 0 0 10px; }
+  .page-lead { margin: 0; color: var(--text-secondary); }
+  .dict-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .dict-card { padding: 18px; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: 10px; color: var(--text-primary); }
+  .dict-card:hover { border-color: var(--accent-aurora); }
+  .dc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .dc-no { font-size: 12px; color: var(--text-muted); }
+  .dict-card h2 { margin: 0 0 6px; font-size: 18px; }
+  .dict-card p { margin: 0; font-size: 13.5px; color: var(--text-secondary); }
+  @media (max-width: 900px) { .dict-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .dict-grid { grid-template-columns: 1fr; } }
+</style>
